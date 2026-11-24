@@ -28,6 +28,8 @@ def _brahmic(data, scheme_map, **kw):
   consonants = scheme_map.consonants
   non_marks_viraama = scheme_map.non_marks_viraama
   to_roman = scheme_map.to_scheme.is_roman
+  # Not always the Latin letter, e.g. in Cyrillic.
+  inherent_a = scheme_map.to_scheme["vowels"]["अ"]
   max_key_length_from_scheme = scheme_map.max_key_length_from_scheme
 
   if to_roman and len(scheme_map.accents) > 0:
@@ -61,7 +63,7 @@ def _brahmic(data, scheme_map, **kw):
           found = True
         else:
           if to_roman_had_consonant:
-            append('a')
+            append(inherent_a)
           append(non_marks_viraama.get(token, token))
           found = True
       else:
@@ -70,7 +72,7 @@ def _brahmic(data, scheme_map, **kw):
           found = True
         elif token in non_marks_viraama:
           if to_roman_had_consonant:
-            append('a')
+            append(inherent_a)
           append(non_marks_viraama.get(token))
           found = True
 
@@ -96,7 +98,7 @@ def _brahmic(data, scheme_map, **kw):
     found = False
 
   if to_roman_had_consonant:
-    append('a')
+    append(inherent_a)
   result = ''.join(buf)
   # Match the Keyman keyboard's ordering for subscripted halanta consonants
   # (consonant+virama+subscript, e.g. க்₃, rather than the toml concatenation's

@@ -1,0 +1,332 @@
+"""Decode OpenType Devanagari PUA / visual-order presentation glyphs to logical Unicode.
+
+Useful for PDFs printed via pdfFactory Pro, Word/Uniscribe, Acrobat Distiller, or
+XeTeX using OpenType Devanagari fonts (such as ``Sanskrit2003.ttf``) whose shaped
+presentation glyphs are emitted as Private Use Area (PUA) codepoints and visual-order
+marks (pre-base ``ि``, post-cluster ``rphf`` repha, ``blwf`` rakar/vattu).
+
+``fontTools`` is imported lazily inside :func:`build_opentype_devanagari_pua_map`
+so this module can be imported cleanly without optional extras.
+"""
+
+from __future__ import annotations
+
+import functools
+import os
+import re
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+from indic_transliteration.font_converter import Converter
+
+# Internal sentinels used during Devanagari GSUB inversion & visual reordering.
+_REPH_SENTINEL = "\ue000"
+_VATTU_SENTINEL = "\ue001"
+
+# Devanagari character classes for visual-to-logical reordering.
+_DEVA_CONS = r"[\u0915-\u0939\u0958-\u095f]\u093c?"
+_DEVA_CLUSTER = rf"(?:{_DEVA_CONS}\u094d)*{_DEVA_CONS}"
+_DEVA_MATRAS = r"[\u093e-\u094c\u0962\u0963]"
+
+_RE_IMATRA_ANY = re.compile(
+  rf"\u093f(?P<reph>{_REPH_SENTINEL})?(?P<mark>[\u0901\u0902])?(?P<cluster>{_DEVA_CLUSTER})"
+)
+_RE_REPH = re.compile(rf"({_DEVA_CLUSTER}{_DEVA_MATRAS}*){_REPH_SENTINEL}")
+
+
+def strip_subset_prefix(font_name: str) -> str:
+  """Strip a 6-letter PDF subset tag like ``BCLJQA+Sanskrit2003`` -> ``Sanskrit2003``."""
+  if "+" in font_name:
+    prefix, rest = font_name.split("+", 1)
+    if len(prefix) == 6 and prefix.isalpha():
+      return rest
+  return font_name
+
+
+def normalize_font_family(font_name: str) -> str:
+  """Normalize a PDF font name to its base family without subset tag or style suffix."""
+  base = strip_subset_prefix(font_name)
+  for sep in (",", "-", "_"):
+    if sep in base:
+      head, tail = base.split(sep, 1)
+      if any(s in tail.lower() for s in ("bold", "italic", "regular", "oblique", "mt", "ps")):
+        base = head
+  return base.strip()
+
+
+def _default_font_search_dirs() -> List[Path]:
+  dirs = [
+    Path("/usr/share/fonts"),
+    Path("/usr/local/share/fonts"),
+    Path.home() / ".local/share/fonts",
+    Path.home() / ".fonts",
+  ]
+  return [d for d in dirs if d.is_dir()]
+
+
+@functools.lru_cache(maxsize=64)
+def find_system_font(
+  font_name: str,
+  extra_dirs: Tuple[str, ...] = (),
+) -> Optional[str]:
+  """Locate a ``.ttf``/``.otf`` file on disk matching a font name."""
+  target = re.sub(r"[^a-z0-9]", "", normalize_font_family(font_name).lower())
+  if not target:
+    return None
+  search_dirs = [Path(d) for d in extra_dirs if Path(d).is_dir()] + _default_font_search_dirs()
+  exact_match = None
+  partial_match = None
+  for root in search_dirs:
+    for dirpath, _, filenames in os.walk(root):
+      for fname in filenames:
+        if not fname.lower().endswith((".ttf", ".otf")):
+          continue
+        stem = re.sub(r"[^a-z0-9]", "", Path(fname).stem.lower())
+        if stem == target:
+          exact_match = os.path.join(dirpath, fname)
+          break
+        if target in stem and partial_match is None:
+          partial_match = os.path.join(dirpath, fname)
+      if exact_match:
+        break
+    if exact_match:
+      break
+  return exact_match or partial_match
+
+
+def flattened_glyf_signature(tt, glyph_name: str) -> Optional[Tuple]:
+  """Return a deterministic flattened vector-outline signature for a TrueType glyph.
+
+  Flattens composite glyphs via ``getCoordinates(glyf)`` so subsetted PDF TrueType
+  fonts (whose ``name``/``GSUB`` tables were stripped and renamed e.g. ``TT2F6t00``)
+  can be matched bit-for-bit against an installed reference OpenType font.
+  Returns ``None`` for empty glyphs (such as space).
+  """
+  if "glyf" not in tt:
+    return None
+  glyf = tt["glyf"]
+  if glyph_name not in glyf:
+    return None
+  glyph = glyf[glyph_name]
+  if glyph.numberOfContours == 0:
+    return None
+  coords, end_pts, _ = glyph.getCoordinates(glyf)
+  return (tuple(end_pts), tuple((int(round(x)), int(round(y))) for x, y in coords))
+
+
+def _build_gsub_glyph_to_unicode(
+  tt,
+  extra_gid_map: Optional[Dict[int, str]] = None,
+) -> Dict[str, str]:
+  """Invert an OpenType Devanagari ``TTFont``'s ``cmap`` + ``GSUB`` tables.
+
+  Handles both direct lookups and ``LookupType == 7`` (``ExtensionSubst``, used
+  by pan-Indic fonts such as ``Nirmala UI``), interpolates subsetted single-slot
+  Devanāgarī ``cmap`` gaps (e.g. ``ञ`` stripped when only used inside ``ज्ञ``/``ञ्च``),
+  and optionally merges ``extra_gid_map`` pooled from sibling PDF font subsets.
+  """
+  cmap = tt.getBestCmap() or {}
+  gorder = tt.getGlyphOrder()
+  g2u: Dict[str, str] = {}
+  for cp, gn in cmap.items():
+    if 0xE000 <= cp <= 0xF8FF:
+      continue
+    if gn not in g2u or (0x0900 <= cp <= 0x097F):
+      g2u[gn] = chr(cp)
+
+  if extra_gid_map:
+    for gid, ch in extra_gid_map.items():
+      if 0 <= gid < len(gorder) and gorder[gid] not in g2u:
+        g2u[gorder[gid]] = ch
+
+  # Recover base Devanagari characters (U+0905..U+0939) stripped from a PDF
+  # subset's cmap when they sit strictly between contiguous GID neighbors
+  # (e.g. gid(झ)=k-1 and gid(ट)=k+1 => gid(k)=ञ).
+  gid_to_cp: Dict[int, int] = {}
+  for gid, gn in enumerate(gorder):
+    val = g2u.get(gn)
+    if val and len(val) == 1:
+      cp = ord(val)
+      if 0x0904 <= cp <= 0x093A:
+        gid_to_cp[gid] = cp
+  for gid in range(1, len(gorder) - 1):
+    gn = gorder[gid]
+    if gn in g2u:
+      continue
+    prev_cp = gid_to_cp.get(gid - 1)
+    next_cp = gid_to_cp.get(gid + 1)
+    if prev_cp is not None and next_cp is not None and next_cp - prev_cp == 2:
+      g2u[gn] = chr(prev_cp + 1)
+
+  if "GSUB" in tt:
+    gsub = tt["GSUB"].table
+    lkp_feats: Dict[int, set] = {}
+    if gsub.ScriptList and gsub.FeatureList:
+      for sr in gsub.ScriptList.ScriptRecord:
+        if sr.ScriptTag in ("dev2", "deva"):
+          lang_systems = [sr.Script.DefaultLangSys] + [
+            lr.LangSys for lr in sr.Script.LangSysRecord
+          ]
+          for ls in lang_systems:
+            if ls is None:
+              continue
+            for fi in ls.FeatureIndex:
+              fr = gsub.FeatureList.FeatureRecord[fi]
+              for idx in fr.Feature.LookupListIndex:
+                lkp_feats.setdefault(idx, set()).add(fr.FeatureTag)
+    if not lkp_feats and gsub.FeatureList:
+      for fr in gsub.FeatureList.FeatureRecord:
+        for idx in fr.Feature.LookupListIndex:
+          lkp_feats.setdefault(idx, set()).add(fr.FeatureTag)
+
+    for _ in range(12):
+      changed = 0
+      for idx, lkp in enumerate(gsub.LookupList.Lookup):
+        feats = lkp_feats.get(idx, set())
+        ltype = lkp.LookupType
+        for raw_st in lkp.SubTable:
+          st = raw_st.ExtSubTable if ltype == 7 else raw_st
+          eff_type = st.LookupType if ltype == 7 else ltype
+          if eff_type == 4:  # LigatureSubst
+            for first, ligs in st.ligatures.items():
+              for lig in ligs:
+                dst = lig.LigGlyph
+                if dst in g2u:
+                  continue
+                first_u = g2u.get(first)
+                if "rphf" in feats and first_u in ("र", "\u094d"):
+                  g2u[dst] = _REPH_SENTINEL
+                  changed += 1
+                  continue
+                if "blwf" in feats and first_u in ("र", "\u094d"):
+                  g2u[dst] = _VATTU_SENTINEL
+                  changed += 1
+                  continue
+                seq = [first] + list(lig.Component)
+                if all(g in g2u for g in seq):
+                  parts = [g2u[g] for g in seq]
+                  if _VATTU_SENTINEL in parts:
+                    res = ""
+                    for p in parts:
+                      if p == _VATTU_SENTINEL:
+                        res += "र\u094d" if res.endswith("\u094d") else "\u094dर"
+                      else:
+                        res += p
+                    g2u[dst] = res
+                  else:
+                    g2u[dst] = "".join(parts)
+                  changed += 1
+          elif eff_type == 1:  # SingleSubst
+            for src, dst in st.mapping.items():
+              if dst not in g2u and src in g2u:
+                g2u[dst] = g2u[src]
+                changed += 1
+      if not changed:
+        break
+  return g2u
+
+
+def build_opentype_devanagari_gid_map(
+  tt_or_path,
+  extra_gid_map: Optional[Dict[int, str]] = None,
+) -> Dict[int, str]:
+  """Build a ``{gid: logical_unicode_or_sentinel}`` map from a ``TTFont`` or path.
+
+  Useful for ``Type0 /Identity-H`` PDF subsets (such as Microsoft ``Nirmala UI``)
+  whose ``/ToUnicode`` CMap is corrupted while the embedded TrueType ``cmap`` and
+  ``GSUB`` tables remain intact.
+  """
+  from fontTools.ttLib import TTFont
+
+  tt = tt_or_path if isinstance(tt_or_path, TTFont) else TTFont(tt_or_path)
+  g2u = _build_gsub_glyph_to_unicode(tt, extra_gid_map=extra_gid_map)
+  return {
+    gid: g2u[gn]
+    for gid, gn in enumerate(tt.getGlyphOrder())
+    if gn in g2u
+  }
+
+
+def build_opentype_devanagari_glyph_map(font_path: str) -> Tuple[Dict[str, str], Dict[Tuple, str]]:
+  """Build ``(glyph_name -> unicode, flat_glyf_outline -> unicode)`` maps for a font.
+
+  Useful for decoding anonymized Adobe Distiller / Word PDF TrueType subsets
+  (e.g. ``RFBWYX+TT2F6t00`` from ``Sanskrit2003.ttf``) whose ``ToUnicode`` CMaps
+  were omitted or mangled while preserving the original vector outlines.
+  """
+  from fontTools.ttLib import TTFont
+
+  tt = TTFont(font_path)
+  g2u = _build_gsub_glyph_to_unicode(tt)
+  sig2u: Dict[Tuple, str] = {}
+  for gn in tt.getGlyphOrder():
+    if gn in g2u:
+      sig = flattened_glyf_signature(tt, gn)
+      if sig is not None and sig not in sig2u:
+        sig2u[sig] = g2u[gn]
+  return g2u, sig2u
+
+
+def build_opentype_devanagari_pua_map(font_path: str) -> Dict[str, str]:
+  """Invert an OpenType Devanagari font's ``GSUB`` table to map PUA chars -> Unicode.
+
+  Reads the font's ``cmap`` and ``GSUB`` tables (via ``fontTools``) and resolves
+  ``nukt``, ``akhn``, ``rphf``, ``blwf``, ``half``, ``vatu``, ``pres``, ``blws``,
+  ``abvs``, ``psts``, and ``SingleSubst`` lookups to produce a character mapping
+  ``{pua_char: logical_devanagari_or_sentinel}`` suitable for
+  :func:`decode_devanagari_visual`.
+  """
+  from fontTools.ttLib import TTFont
+
+  tt = TTFont(font_path)
+  cmap = tt.getBestCmap() or {}
+  g2u = _build_gsub_glyph_to_unicode(tt)
+
+  return {
+    chr(cp): g2u[gn]
+    for cp, gn in cmap.items()
+    if 0xE000 <= cp <= 0xF8FF and gn in g2u
+  }
+
+
+def decode_devanagari_visual(text: str, pua_map: Optional[Dict[str, str]] = None) -> str:
+  """Decode PUA Devanagari glyphs and reorder visual marks to logical Unicode."""
+  if pua_map:
+    text = text.translate(str.maketrans(pua_map))
+  if _VATTU_SENTINEL in text:
+    text = text.replace(_VATTU_SENTINEL, "\u094dर")
+
+  # Single-pass reordering of pre-base i-matra (including combined rzi/ziM/rziM)
+  # so an already-reordered ि is never matched again against the next syllable.
+  if "\u093f" in text:
+    def _reorder_imatra(m: re.Match) -> str:
+      prefix = "र\u094d" if m.group("reph") else ""
+      mark = m.group("mark") or ""
+      return f"{prefix}{m.group('cluster')}\u093f{mark}"
+
+    text = _RE_IMATRA_ANY.sub(_reorder_imatra, text)
+
+  if _REPH_SENTINEL in text:
+    text = _RE_REPH.sub("र\u094d\\1", text)
+
+  return text
+
+
+class OpenTypeDevanagariConverter(Converter):
+  """Converter for OpenType Devanagari PUA/visual-order text (e.g. ``Sanskrit2003``)."""
+
+  def __init__(
+    self,
+    font_path: Optional[str] = None,
+    font_name: Optional[str] = None,
+    pua_map: Optional[Dict[str, str]] = None,
+    extra_dirs: Tuple[str, ...] = (),
+  ):
+    if pua_map is not None:
+      self.pua_map = dict(pua_map)
+    else:
+      resolved = font_path or (find_system_font(font_name, extra_dirs) if font_name else None)
+      self.pua_map = build_opentype_devanagari_pua_map(resolved) if resolved else {}
+
+  def convert(self, text: str) -> str:
+    return decode_devanagari_visual(text, self.pua_map or None)

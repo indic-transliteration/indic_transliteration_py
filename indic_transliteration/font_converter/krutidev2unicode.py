@@ -457,6 +457,8 @@ krutidev_unattached_vowel_signs = [
 ]
 
 def getUnicode(unk_txt):
+    if isinstance(unk_txt, str):
+        return unk_txt
     try:
         return unk_txt.decode('utf-8')
     except UnicodeDecodeError:
@@ -556,7 +558,16 @@ def kru2uni(kru_text):
     # Uncomment, if input is Sanskrit
     kru_text = kru_text.replace('\u094d ', ' ')
 
-    return kru_text.encode('utf-8')
+    return kru_text
+
+
+class KrutiDevConverter:
+    """Converter class wrapping :func:`kru2uni` for KrutiDev -> Unicode Devanagari."""
+
+    def convert(self, text):
+        res = kru2uni(text)
+        return res.decode('utf-8') if isinstance(res, bytes) else res
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description = 'Krutidev2Unicode Font Convertor')

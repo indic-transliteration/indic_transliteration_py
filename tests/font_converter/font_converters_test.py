@@ -1,0 +1,187 @@
+"""Unit and integration tests for indic_transliteration.font_converter OpenType & Tamil decoders."""
+
+import os
+
+import pytest
+
+from indic_transliteration.font_converter.dv_tt import (
+  DvTtConverter,
+  DvTtSurekhConverter,
+  decode_dv_tt,
+  decode_sd_tt,
+)
+from indic_transliteration.font_converter.krutidev2unicode import KrutiDevConverter, kru2uni
+from indic_transliteration.font_converter.opentype_devanagari import (
+  OpenTypeDevanagariConverter,
+  _REPH_SENTINEL,
+  _VATTU_SENTINEL,
+  build_opentype_devanagari_glyph_map,
+  build_opentype_devanagari_pua_map,
+  decode_devanagari_visual,
+  find_system_font,
+  normalize_font_family,
+  strip_subset_prefix,
+)
+from indic_transliteration.font_converter.shree_dev7 import (
+  ShreeDev7Converter,
+  decode_shree_dev7,
+)
+from indic_transliteration.font_converter.tamil import (
+  EGrantamilConverter,
+  NIRMALA_TAMIL_GLYPH_MAP,
+  TamConverter,
+  decode_egrantamil,
+  decode_latha_glyph_name,
+  decode_tam_tamil,
+  reorder_tamil_visual,
+)
+from indic_transliteration.font_converter.tech_hindi import DVTTVedicConverter
+
+SANSKRIT2003_PATH = "/usr/share/fonts/sanskrit-fonts/ttf-devanagari/Sanskrit2003.ttf"
+
+
+def test_font_name_normalization():
+  assert strip_subset_prefix("BCLJQA+Sanskrit2003") == "Sanskrit2003"
+  assert strip_subset_prefix("Sanskrit2003") == "Sanskrit2003"
+  assert normalize_font_family("BCLJQW+Sanskrit2003,Bold") == "Sanskrit2003"
+  assert normalize_font_family("BCLJRD+Sanskrit2003,BoldItalic") == "Sanskrit2003"
+  assert normalize_font_family("BCLJQS+SaiIndira,Bold") == "SaiIndira"
+
+
+def test_opentype_devanagari_visual_reordering():
+  pua_map = {
+    "\ue397": "श्र",
+    "\ue0aa": "ञ्च",
+    "\ue389": "त्र",
+    "\ue303": _REPH_SENTINEL,
+    "\ue301": _REPH_SENTINEL + "ं",
+    "\ue45a": "े" + _REPH_SENTINEL,
+    "\ue46c": "े" + _REPH_SENTINEL + "ं",
+    "\ue2fb": _REPH_SENTINEL,
+    "\ue2fc": _REPH_SENTINEL + "ं",
+    "\ue302": _VATTU_SENTINEL,
+    "\ue14a": "द्ब्र",
+    "\ue289": "ह्म",
+    "\ue24e": "ष्ट",
+    "\ue122": "त्स",
+    "\ue38b": "द्र",
+    "\ue44c": "दू",
+  }
+  conv = OpenTypeDevanagariConverter(pua_map=pua_map)
+  assert conv.convert("\ue397ीपा\ue0aaरा\ue389े") == "श्रीपाञ्चरात्रे"
+  assert conv.convert("बृह\ue14a\ue289संिहता") == "बृहद्ब्रह्मसंहिता"
+  assert conv.convert("धम\ue301 धम\ue303िवदां") == "धर्मं धर्मविदां"
+  assert conv.convert("किह\ue2fbिचत्") == "कर्हिचित्"
+  assert conv.convert("या\ue122ाि\ue24e\ue2fc") == "यात्सार्ष्टिं"
+  assert conv.convert("सव\ue46cि\ue38bय") == "सर्वेंद्रिय"
+  assert conv.convert("मूत\ue45aः") == "मूर्तेः"
+  assert conv.convert("मुिनशा\ue44c\ue303ल") == "मुनिशार्दूल"
+  assert decode_devanagari_visual(f"अ\u093f{_REPH_SENTINEL}पत", None) == "अर्पित"
+  assert decode_devanagari_visual(f"ि{_REPH_SENTINEL}ंषत", None) == "र्षिंत"
+  assert decode_devanagari_visual("िविवधं", None) == "विविधं"
+  assert decode_devanagari_visual("ट\ue302", pua_map) == "ट्र"
+
+
+def test_tam_and_egrantamil_converters():
+  tam = TamConverter()
+  assert tam.convert("‚ À¡ïºÃ¡òÃ ¬¸Á") == "ஸ்ரீ பாஞ்சராத்ர ஆகம"
+  assert tam.convert("‚Á§¾Ã¡Á¡Ûƒ¡Â ¿Á:") == "ஸ்ரீமதேராமானுஜாய நம:"
+  assert tam.convert("ÓýÛ¨Ã") == "முன்னுரை"
+  assert tam.convert("«ÕÇ¢î ¦ºö¾ÀÊ") == "அருளிச் செய்தபடி"
+  assert tam.convert("À¡¢ÁÇõ") == "பரிமளம்"
+  assert tam.convert("Àò¡£¿¡Ã¡Â½") == "பத்ரீநாராயண"
+  assert tam.convert("¦¸ª„£¾¸¢") == "கௌஷீதகி"
+  assert tam.convert("þÕìÌõ") == "இருக்கும்"
+  assert tam.convert("®§Ã¡Î") == "ஈரோடு"
+  assert tam.convert("§¾ÃÆóà÷") == "தேரழந்தூர்"
+  assert decode_tam_tamil("ÓýÛ¨Ã") == "முன்னுரை"
+
+  assert reorder_tamil_visual("ேதா") == "தோ"
+  assert reorder_tamil_visual("ைவ") == "வை"
+  assert reorder_tamil_visual("ெகா") == "கொ"
+  assert reorder_tamil_visual("ெகௗ") == "கௌ"
+
+  emap = {"\ue16c": "ஷி", "\ue0e4": "ர்", "\ue131": "பு", "\ue0ea": "ஶ்", "\ue0de": "ப்"}
+  eg = EGrantamilConverter(char_map=emap)
+  assert eg.convert("\ue16c\ue0e4\ue131வாசக\ue0eaஶ\ue0deேதா") == "ஷிர்புவாசகஶ்ஶப்தோ"
+  assert decode_egrantamil("ப\u09b6\u09c1", {"\u09b6": "श", "\u09c1": "ु"}) == "பஶு"
+
+
+def test_krutidev_converter_python3():
+  conv = KrutiDevConverter()
+  assert conv.convert("egkfuns'kky;") == "महानिदेशालय"
+  assert kru2uni("Jherh") == "श्रीमती"
+
+
+@pytest.mark.skipif(not os.path.exists(SANSKRIT2003_PATH), reason="Sanskrit2003.ttf not installed")
+def test_build_opentype_devanagari_pua_map_sanskrit2003():
+  pytest.importorskip("fontTools")
+  assert find_system_font("BCLJQA+Sanskrit2003") == SANSKRIT2003_PATH
+  pmap = build_opentype_devanagari_pua_map(SANSKRIT2003_PATH)
+  assert len(pmap) > 1000
+  conv = OpenTypeDevanagariConverter(font_name="BCLJQA+Sanskrit2003")
+  assert conv.convert("\ue397ीपा\ue0aaरा\ue389े") == "श्रीपाञ्चरात्रे"
+  g2u, sig2u = build_opentype_devanagari_glyph_map(SANSKRIT2003_PATH)
+  assert g2u["U0288"] == "क्ष्ण"
+  assert g2u["U052C"] == "स्स"
+  assert len(sig2u) > 1000
+
+
+def test_latha_and_nirmala_tamil_glyph_decoders():
+  assert decode_latha_glyph_name("uni0B95_uni0BCD_uni0BB7_uni0BCD") == "க்ஷ்"
+  assert decode_latha_glyph_name("uni0BB8_uni0BCD_uni0BB0_uni0BC0") == "ஸ்ரீ"
+  assert decode_latha_glyph_name("uni0BC0.abvs") == "ீ"
+  assert decode_latha_glyph_name("tm_ra_halant") == "ர்"
+  assert decode_latha_glyph_name("tm_l_iikaar") == "லீ"
+  assert decode_latha_glyph_name("tm_s_iikaar") == "ஸீ"
+  assert decode_latha_glyph_name("glyph189") == "ீ"
+  assert decode_latha_glyph_name("uni0BB60BCD") == "ஶ்"
+  assert decode_latha_glyph_name("unknown_xyz") is None
+  assert NIRMALA_TAMIL_GLYPH_MAP["g3040"] == "ரு"
+  assert NIRMALA_TAMIL_GLYPH_MAP["g3073"] == "ஸ்ரீ"
+
+
+def test_dv_tt_and_sd_tt_converters():
+  conv = DvTtSurekhConverter()
+  assert isinstance(conv, DvTtConverter)
+  assert conv.convert("|ÉºiÉÉ´ÉxÉÉ") == "प्रस्तावना"
+  assert conv.convert("Ê´É¹ÉªÉºÉÚÊSÉEòÉ") == "विषयसूचिका"
+  # Half-consonant completed by É before ä/è -> मे / वै, NOT म्ो / व्ौ
+  assert conv.convert("¨Éä±ÉÖEúÉä]äü") == "मेलुकोटे"
+  assert conv.convert("SÉhb¨ÉÉ¯þiÉ-¨É½þÉSÉÉªÉÇ´Éè¦É´É¨ÉÂ") == "चण्डमारुत-महाचार्यवैभवम्"
+  # Repha + anusvāra + matras (Õ, ç, Ü, μ -> µ -> व्र्)
+  assert conv.convert("ºÉ{iÉ¹ÉÕ¶SÉ") == "सप्तर्षींश्च"
+  assert conv.convert("+´ÉiÉÒhÉÉç¶É¦ÉÉMÉäxÉ") == "अवतीर्णोंशभागेन"
+  assert conv.convert("{ÉÉnùÉSUÜôpù =nùÉ¾þiÉ&**") == "पादाच्छूद्र उदाहृतः॥"
+  assert conv.convert("ºÉÆÊ¶ÉiÉμÉiÉ*") == "संशितव्रत।"
+  # SD-TT supplemental conjunct glyphs combined with DV-TT
+  assert decode_dv_tt("EòlÉÊ" + decode_sd_tt("ˆ") + "ÉiÉÂ") == "कथञ्चित्"
+  assert decode_dv_tt("Ê´ÉÊ¶É" + decode_sd_tt("Ÿ")) == "विशिष्ट"
+  assert decode_dv_tt("ºÉÖ¹ÉÖ" + decode_sd_tt("”") + "ÉÉè") == "सुषुप्तौ"
+  assert decode_dv_tt("{ÉÊ®ú¹´É" + decode_sd_tt("‰") + "ÉEò&") == "परिष्वञ्जकः"
+  assert decode_dv_tt("®úÉ" + decode_sd_tt("o") + "ùÉxiÉ") == "राद्धान्त"
+  # DVTTVedicConverter defaults to pure Python (no Selenium needed)
+  vedic = DVTTVedicConverter()
+  assert vedic.convert("|ÉºiÉÉ´ÉxÉÉ") == "प्रस्तावना"
+  assert "॒" in vedic.convert("ÉS") and "॑" in vedic.convert("ÉM")
+
+
+def test_shree_dev7_converter():
+  conv = ShreeDev7Converter()
+  assert conv.convert("Jmoñdm{_-lrnwéfmoÎm_-J«ÝW_mbm`m§ MVwWª àgyZ§") == "गोस्वामि-श्रीपुरुषोत्तम-ग्रन्थमालायां चतुर्थं प्रसूनं"
+  assert conv.convert("JrVmemñÌmonXoegmonmZnpL²>º$…") == "गीताशास्त्रोपदेशसोपानपङ्क्तिः"
+  # Half-forms Î (त्त्), ‚ (ज्ज्), # (ञ्च्) completed by 'm' and '$' across intervening matras
+  assert conv.convert("¶pËH${#mV²") == "यत्किञ्चित्"
+  assert conv.convert("{H$#mmÝ`V²") == "किञ्चान्यत्"
+  assert conv.convert("Ho$fm{#mV²") == "केषाञ्चित्"
+  assert conv.convert("Ho$fm§{#mV²") == "केषांञ्चित्"
+  assert conv.convert("doXmoº$Y‘©Û¶ñ¶") == "वेदोक्तधर्मद्वयस्य"
+  assert conv.convert("{dYmZmoº§$") == "विधानोक्तं"
+  assert conv.convert("VoOm§o@eg§^d_²") == "तेजोंऽशसंभवम्"
+  assert conv.convert("ñ\\wQ>") == "स्फुट"
+  assert conv.convert("CnXoegmonmZnL²ºoüa_§") == "उपदेशसोपानपङ्क्तेश्चरमं"
+  assert conv.convert("d¡^d H$mo-Am°nao{Q>d") == "वैभव को-ऑपरेटिव"
+  assert decode_shree_dev7("123", convert_digits=True) == "१२३"
+  assert decode_shree_dev7("123", convert_digits=False) == "123"
+
+

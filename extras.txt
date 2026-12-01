@@ -4,3 +4,4 @@ aksharamukha
 pandas
 tqdm
 vidyut
+fonttools

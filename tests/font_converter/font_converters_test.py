@@ -185,3 +185,40 @@ def test_shree_dev7_converter():
   assert decode_shree_dev7("123", convert_digits=False) == "123"
 
 
+def test_aps_dv_converter():
+  from indic_transliteration.font_converter.aps_dv import ApsDvConverter, decode_aps_dv
+
+  conv = ApsDvConverter()
+  assert conv.convert("~~ vecees jeIeJeeÙe ~~") == "॥ नमो राघवाय ॥"
+  assert conv.convert("šerkeâekeâej keâe HegjesJeekeâd") == "टीकाकार का पुरोवाक्"
+  assert conv.convert("YeieJeeve ßeer meerleejece peer keâer ØesjCee mes") == "भगवान श्री सीताराम जी की प्रेरणा से"
+  assert conv.convert("Oece&Ûe›eâJee|lecenecenesheeOÙeeÙe") == "धर्मचक्रवर्तिमहामहोपाध्याय"
+  assert conv.convert("~~ ßeerheje¿gMehejkeâe}ÙeeflekejkejkejheÇeflekeeefoYeerkeâjieg®YÙees vece: ~~") == (
+    "॥ श्रीपराङ्कुशपरकालयतिवरवरवरप्रतिवादिभीकरगुरुभ्यो नमः ॥"
+  )
+  assert conv.convert("heÇekedâ-meke&pevce-ke=âleheehe") == "प्राक्-सर्वजन्म-कृतपाप"
+  assert conv.convert("mecheeokeâ : Debkegâj veeiehee} (efo¼er)") == "सम्पादक : अंकुर नागपाल (दिल्ली)"
+  assert conv.convert("M}eskeâ-ÉÙesve meef÷hleb") == "श्लोक-द्वयेन सङ्क्षिप्तं"
+  assert conv.convert("hetpevecenb Jeâefj<Ùes") == "पूजनमहं करिष्ये"
+  assert conv.convert("lelkeâw¿Ùe&™heb") == "तत्कैङ्कर्यरूपं"
+  assert decode_aps_dv("123", convert_digits=True) == "१२३"
+  assert decode_aps_dv("123", convert_digits=False) == "123"
+
+
+def test_walkman_chanakya_converter():
+  from indic_transliteration.font_converter.walkman_chanakya import (
+    WalkmanChanakyaConverter,
+    decode_walkman_chanakya,
+  )
+
+  conv = WalkmanChanakyaConverter()
+  assert conv.convert("¶vPNh ekyu] esjs cUus dk cuk yk lsgjk]") == "“अच्छी मालन, मेरे बन्ने का बना ला सेहरा,"
+  assert conv.convert("ckxs tUur xbZ ekyu esjh iwQyksa osQ fy,]") == "बागे जन्नत गई मालन मेरी फूलों के लिए,"
+  assert conv.convert("iwQy u feysa rks dfy;ksa dk cuk yk lsgjkA¸") == "फूल न मिलें तो कलियों का बना ला सेहरा।”"
+  assert conv.convert("dHkh&dHkh tc dksbZ fdlku ¶lk¡i&lk¡i¸ fpYykrk gqvk") == "कभी-कभी जब कोई किसान “साँप-साँप” चिल्लाता हुआ"
+  assert conv.convert("ph”ksa ”k:j") == "चीज़ें ज़रूर"
+  assert decode_walkman_chanakya("123", convert_digits=True) == "१२३"
+  assert decode_walkman_chanakya("123", convert_digits=False) == "123"
+
+
+

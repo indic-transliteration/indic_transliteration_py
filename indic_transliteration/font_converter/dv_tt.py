@@ -41,7 +41,12 @@ _SD_TT_FULL_REPLACEMENTS = (
   ("\n~", "ङ्कृ"),  # byte 0x0A + ~ (e.g. हुङ्कृतश्च)
   ("Y~", "ङ्कृ"),   # variant seen in अलङ्कृता
   ("\nó", "ङ्क"),   # byte 0x0A + spacer (e.g. वेङ्कटनाथार्यः, अलङ्कारः, शङ्का)
+  ("ZÝó", "ङ्कु"),  # variant seen in अङ्कुरान् (distinct from ZÉ = झ)
+  ("Zó", "ङ्क"),    # variant seen in द्विजराजाङ्क, अकळङ्कताम्
+  ("5É", "श्च"),    # variant seen in कश्चित्, नीलकण्ठाश्च (keeps standalone digit 5 intact)
   ("C›", "क्लृ"),   # e.g. अनवक्लृप्त
+  ("×", "स्न्"),    # e.g. स्नेह, स्नान (distinct from DV-TT ु)
+  ("«", "ष्ट्व"),   # e.g. स्पृष्ट्वा, दृष्ट्वा
   ("ˆ", "ञ्च्"),
   ("Ÿ", "ष्ट"),
   ("”", "प्त्"),

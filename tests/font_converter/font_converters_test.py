@@ -171,6 +171,7 @@ def test_dv_tt_and_sd_tt_converters():
   assert decode_sd_tt("iÉº¨ÉÉSUÚôpÉä ªÉYÉä%xÉ´ÉC›ô”Éõ&", full=True) == "तस्माच्छूद्रो यज्ञेऽनवक्लृप्तः"
   assert decode_sd_tt("$ xÉ¨Éõ& ºÉÖn¶ÉÇxÉÉªÉ +ÛÉÉªÉ ¡ò]Âõ", full=True) == "ॐ नमः सुदर्शनाय अस्त्राय फट्"
   assert decode_sd_tt("¸ÉÒ¨ÉÉxÉÂ ´Éä\nó]xÉÉlÉÉªÉÇõ& +™ô\nóÉ®õ& ½Ö\n~óiÉ(É", full=True) == "श्रीमान् वेङ्कटनाथार्यः अलङ्कारः हुङ्कृतश्च"
+  assert decode_sd_tt("EòÊ5ÉiÉÂ ×Éä½õ& ÊuVÉ®ÉVÉÉZó ZÝó®ÉxÉÂ º{ÉÞ«õÉ", full=True) == "कश्चित् स्नेहः द्विजराजाङ्क ङ्कुरान् स्पृष्ट्वा"
   # DVTTVedicConverter defaults to pure Python (no Selenium needed)
   vedic = DVTTVedicConverter()
   assert vedic.convert("|ÉºiÉÉ´ÉxÉÉ") == "प्रस्तावना"

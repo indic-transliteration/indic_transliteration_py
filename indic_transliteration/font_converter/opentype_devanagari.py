@@ -114,6 +114,104 @@ def flattened_glyf_signature(tt, glyph_name: str) -> Optional[Tuple]:
   return (tuple(end_pts), tuple((int(round(x)), int(round(y))) for x, y in coords))
 
 
+def _collect_absorbed_mark_lookups(gsub) -> Dict[int, str]:
+  """Detect ``SingleSubst`` helper lookups invoked alongside a mark-deletion lookup.
+
+  Windows OpenType Devanāgarī fonts (such as ``Arial Unicode MS``) implement
+  ``ि`` + ``ं``/``ँ``/``र्``/``र्ं`` ligatures via a ``ContextSubst`` (type 5) or
+  ``ChainContextSubst`` (type 6) rule that (a) replaces pre-base ``ि`` via a
+  ``SingleSubst`` lookup ``L_sub`` and (b) deletes the trailing mark glyph via a
+  ``MultipleSubst`` (type 2) lookup ``L_del`` mapping the mark glyph to ``[]``.
+  Returns ``{L_sub_index: deleted_mark_glyph_name}``.
+  """
+  lookups = gsub.LookupList.Lookup
+  delete_lookups: Dict[int, set] = {}
+  for li, lkp in enumerate(lookups):
+    ltype = lkp.LookupType
+    deleted = set()
+    for raw_st in lkp.SubTable:
+      st = raw_st.ExtSubTable if ltype == 7 else raw_st
+      eff_type = st.LookupType if ltype == 7 else ltype
+      if eff_type == 2:  # MultipleSubst
+        for src, dsts in st.mapping.items():
+          if not dsts:
+            deleted.add(src)
+    if deleted:
+      delete_lookups[li] = deleted
+
+  if not delete_lookups:
+    return {}
+
+  absorbed: Dict[int, str] = {}
+  for lkp in lookups:
+    ltype = lkp.LookupType
+    for raw_st in lkp.SubTable:
+      st = raw_st.ExtSubTable if ltype == 7 else raw_st
+      eff_type = st.LookupType if ltype == 7 else ltype
+      if eff_type not in (5, 6):
+        continue
+      fmt = getattr(st, "Format", None)
+      if fmt == 1:
+        cov = list(getattr(getattr(st, "Coverage", None), "glyphs", []))
+        rsets = getattr(st, "SubRuleSet", None) or getattr(st, "ChainSubRuleSet", []) or []
+        for first_g, rset in zip(cov, rsets):
+          if not rset:
+            continue
+          rules = getattr(rset, "SubRule", None) or getattr(rset, "ChainSubRule", []) or []
+          for rule in rules:
+            seq_glyphs = [[first_g]] + [[g] for g in (getattr(rule, "Input", None) or [])]
+            _record_absorbed_pair(rule.SubstLookupRecord, seq_glyphs, delete_lookups, absorbed)
+      elif fmt == 2:
+        cd = getattr(st, "ClassDef", None) or getattr(st, "InputClassDef", None)
+        c2g: Dict[int, List[str]] = {}
+        if cd:
+          for g, c in cd.classDefs.items():
+            c2g.setdefault(c, []).append(g)
+        rsets = getattr(st, "SubClassSet", None) or getattr(st, "ChainSubClassSet", []) or []
+        for ci, rset in enumerate(rsets):
+          if not rset:
+            continue
+          rules = getattr(rset, "SubClassRule", None) or getattr(rset, "ChainSubClassRule", []) or []
+          for rule in rules:
+            cls_seq = [ci] + list(getattr(rule, "Class", None) or getattr(rule, "Input", None) or [])
+            seq_glyphs = [c2g.get(c, []) for c in cls_seq]
+            _record_absorbed_pair(rule.SubstLookupRecord, seq_glyphs, delete_lookups, absorbed)
+      elif fmt == 3:
+        covs = getattr(st, "Coverage", None) or getattr(st, "InputCoverage", None) or []
+        if not isinstance(covs, list):
+          covs = [covs]
+        seq_glyphs = [list(c.glyphs) for c in covs]
+        _record_absorbed_pair(getattr(st, "SubstLookupRecord", []), seq_glyphs, delete_lookups, absorbed)
+  return absorbed
+
+
+def _record_absorbed_pair(
+  recs,
+  seq_glyphs: List[List[str]],
+  delete_lookups: Dict[int, set],
+  absorbed: Dict[int, str],
+) -> None:
+  if not recs or len(recs) < 2:
+    return
+  del_marks = []
+  sub_lookups = []
+  for r in recs:
+    li = r.LookupListIndex
+    pos = r.SequenceIndex
+    if li in delete_lookups:
+      if 0 <= pos < len(seq_glyphs):
+        matched = [g for g in seq_glyphs[pos] if g in delete_lookups[li]]
+        if len(matched) == 1:
+          del_marks.append((pos, matched[0]))
+    else:
+      sub_lookups.append((pos, li))
+  if len(sub_lookups) == 1 and len(del_marks) == 1:
+    sub_pos, sub_li = sub_lookups[0]
+    del_pos, mark_g = del_marks[0]
+    if del_pos > sub_pos and sub_li not in absorbed:
+      absorbed[sub_li] = mark_g
+
+
 def _build_gsub_glyph_to_unicode(
   tt,
   extra_gid_map: Optional[Dict[int, str]] = None,
@@ -179,11 +277,14 @@ def _build_gsub_glyph_to_unicode(
         for idx in fr.Feature.LookupListIndex:
           lkp_feats.setdefault(idx, set()).add(fr.FeatureTag)
 
+    absorbed_marks = _collect_absorbed_mark_lookups(gsub)
+
     for _ in range(12):
       changed = 0
       for idx, lkp in enumerate(gsub.LookupList.Lookup):
         feats = lkp_feats.get(idx, set())
         ltype = lkp.LookupType
+        absorbed_mark_g = absorbed_marks.get(idx)
         for raw_st in lkp.SubTable:
           st = raw_st.ExtSubTable if ltype == 7 else raw_st
           eff_type = st.LookupType if ltype == 7 else ltype
@@ -217,10 +318,27 @@ def _build_gsub_glyph_to_unicode(
                     g2u[dst] = "".join(parts)
                   changed += 1
           elif eff_type == 1:  # SingleSubst
-            for src, dst in st.mapping.items():
-              if dst not in g2u and src in g2u:
-                g2u[dst] = g2u[src]
-                changed += 1
+            if absorbed_mark_g is not None:
+              if absorbed_mark_g not in g2u:
+                continue
+              mark_u = g2u[absorbed_mark_g]
+              for src, dst in st.mapping.items():
+                if dst not in g2u and src in g2u:
+                  combined = g2u[src] + mark_u
+                  # Normalize sentinel order so _REPH_SENTINEL precedes anusvara/candrabindu after ि
+                  if "\u093f" in combined and _REPH_SENTINEL in combined:
+                    combined = re.sub(
+                      rf"([\u0901\u0902]){_REPH_SENTINEL}",
+                      rf"{_REPH_SENTINEL}\1",
+                      combined,
+                    )
+                  g2u[dst] = combined
+                  changed += 1
+            else:
+              for src, dst in st.mapping.items():
+                if dst not in g2u and src in g2u:
+                  g2u[dst] = g2u[src]
+                  changed += 1
       if not changed:
         break
   return g2u

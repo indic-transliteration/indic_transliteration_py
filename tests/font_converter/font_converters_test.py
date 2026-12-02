@@ -244,4 +244,88 @@ def test_walkman_chanakya_converter():
   assert decode_walkman_chanakya("123", convert_digits=False) == "123"
 
 
+def test_opentype_absorbed_mark_context_subst():
+  """Verify ContextSubst (type 5) + MultipleSubst mark-deletion (e.g. Arial Unicode MS
+  iMatra + reph/anusvara) restores combined ि+र् / ि+ं glyphs cleanly."""
+  from types import SimpleNamespace
+  from indic_transliteration.font_converter.opentype_devanagari import (
+    _build_gsub_glyph_to_unicode,
+    decode_devanagari_visual,
+  )
+
+  # Build a minimal mock TTFont mimicking Arial Unicode MS GSUB lookups:
+  # L0: rphf LigatureSubst: uni0930 + uni094D -> reph_g
+  # L1: SingleSubst (absorbed anusvara): uni093F -> imatra_m
+  # L2: SingleSubst (absorbed reph): uni093F -> imatra_reph
+  # L3: MultipleSubst (deletion): uni0902 -> [], reph_g -> []
+  # L4: ContextSubst Format 2 calling (0, L1)+(2, L3) for class [1,0,2] and (0, L2)+(2, L3) for [1,0,4]
+  l0 = SimpleNamespace(
+    LookupType=4,
+    SubTable=[SimpleNamespace(ligatures={"uni0930": [SimpleNamespace(Component=["uni094D"], LigGlyph="reph_g")]})],
+  )
+  l1 = SimpleNamespace(LookupType=1, SubTable=[SimpleNamespace(mapping={"uni093F": "imatra_m"})])
+  l2 = SimpleNamespace(LookupType=1, SubTable=[SimpleNamespace(mapping={"uni093F": "imatra_reph"})])
+  l3 = SimpleNamespace(LookupType=2, SubTable=[SimpleNamespace(mapping={"uni0902": [], "reph_g": []})])
+  r_m = SimpleNamespace(
+    Class=[0, 2],
+    SubstLookupRecord=[
+      SimpleNamespace(SequenceIndex=0, LookupListIndex=1),
+      SimpleNamespace(SequenceIndex=2, LookupListIndex=3),
+    ],
+  )
+  r_r = SimpleNamespace(
+    Class=[0, 4],
+    SubstLookupRecord=[
+      SimpleNamespace(SequenceIndex=0, LookupListIndex=2),
+      SimpleNamespace(SequenceIndex=2, LookupListIndex=3),
+    ],
+  )
+  st4 = SimpleNamespace(
+    Format=2,
+    ClassDef=SimpleNamespace(classDefs={"uni093F": 1, "uni0902": 2, "reph_g": 4}),
+    SubClassSet=[None, SimpleNamespace(SubClassRule=[r_m, r_r])],
+  )
+  l4 = SimpleNamespace(LookupType=5, SubTable=[st4])
+  gsub = SimpleNamespace(
+    ScriptList=SimpleNamespace(
+      ScriptRecord=[
+        SimpleNamespace(
+          ScriptTag="deva",
+          Script=SimpleNamespace(
+            DefaultLangSys=SimpleNamespace(FeatureIndex=[0, 1]),
+            LangSysRecord=[],
+          ),
+        )
+      ]
+    ),
+    FeatureList=SimpleNamespace(
+      FeatureRecord=[
+        SimpleNamespace(FeatureTag="rphf", Feature=SimpleNamespace(LookupListIndex=[0])),
+        SimpleNamespace(FeatureTag="abvs", Feature=SimpleNamespace(LookupListIndex=[4])),
+      ]
+    ),
+    LookupList=SimpleNamespace(Lookup=[l0, l1, l2, l3, l4]),
+  )
+
+  class _MockTT:
+    def getBestCmap(self):
+      return {0x0930: "uni0930", 0x094D: "uni094D", 0x093F: "uni093F", 0x0902: "uni0902"}
+
+    def getGlyphOrder(self):
+      return ["uni0930", "uni094D", "uni093F", "uni0902", "reph_g", "imatra_m", "imatra_reph"]
+
+    def __contains__(self, k):
+      return k == "GSUB"
+
+    def __getitem__(self, k):
+      return SimpleNamespace(table=gsub)
+
+  g2u = _build_gsub_glyph_to_unicode(_MockTT())
+  assert g2u["imatra_m"] == "िं"
+  assert g2u["imatra_reph"] == "ि\ue000"
+  assert decode_devanagari_visual("प्रणता" + g2u["imatra_reph"] + "तहरं", None) == "प्रणतार्तिहरं"
+  assert decode_devanagari_visual("श्रीिन" + g2u["imatra_m"] + "ध", None) == "श्रीनिधिं"
+
+
+
 

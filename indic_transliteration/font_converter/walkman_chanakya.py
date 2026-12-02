@@ -39,18 +39,20 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("”", "ज़्"),
   ("¶", "“"),
   ("¸", "”"),
-  # Special Devanagari digits
+  # Special Devanagari digits & conjuncts (in Walkman-Chanakya905: ˆ=द्ब, ‰=द्भ)
   ("ƒ", "१"),
   ("„", "२"),
   ("…", "३"),
   ("†", "४"),
   ("‡", "५"),
-  ("ˆ", "६"),
-  ("‰", "७"),
+  ("ˆ", "द्ब"),
+  ("‰", "द्भ"),
   ("Š", "८"),
   ("‹", "९"),
   ("Œ", "०"),
   ("å", "०"),
+  ("ý", "३"),
+  ("œ", "द्ब्र"),
   # Independent vowels
   ("v‚", "ऑ"),
   ("vks", "ओ"),
@@ -137,9 +139,12 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("o+Q", "क़"),
   ("oQ", "क"),
   ("OkQ", "क"),
+  ("OQ", "क्"),
   ("Ok", "व"),
   ("o", "व"),
   ("O", "व्"),
+  ("×", "ञ्"),
+  ("Â", "न्न"),
   ("Üo", "श्व"),
   ("Üz", "श्र्"),
   ("Ü", "श्"),
@@ -247,7 +252,8 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("Þ", "“"),
   ("ß", "”"),
   ("μ", "-"),
-  ("¿", "{"),
+  ("¿", "ऽ"),
+  ("_", ";"),
   ("À", "}"),
   ("¾", "="),
   ("-", "."),
@@ -274,9 +280,9 @@ def decode_walkman_chanakya(text: str, *, convert_digits: bool = False) -> str:
   out = text
   # Remove stray spaces immediately before dependent vowel signs / right-hooks
   out = re.sub(r" ([kzsSqwWa¡`±ZQ+‚¨®©h¢ˇ%•∙·~ÈÊ›õ])", r"\1", out)
-  # Pull right-hook 'Q', nukta '+', and rakāra 'ª' before intervening matras
-  # (e.g., osQ -> oQs -> के, iwQ -> iQw -> फू)
-  out = re.sub(r"([ZzsSqwa¡`]+)Q", r"Q\1", out)
+  # Pull right-hook 'Q', nukta '+', and rakāra 'ª' before intervening matras/halant
+  # (e.g., osQ -> oQs -> के, iwQ -> iQw -> फू, o~Q -> oQ~ -> क्)
+  out = re.sub(r"([ZzsSqwa¡`~]+)Q", r"Q\1", out)
   out = re.sub(r"([ZzsSqwa¡`]+)\+", r"+\1", out)
   out = re.sub(r"([ZzsSqwa¡`]+)ª", r"्र\1", out)
 

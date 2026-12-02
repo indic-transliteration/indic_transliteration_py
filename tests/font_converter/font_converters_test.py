@@ -160,6 +160,17 @@ def test_dv_tt_and_sd_tt_converters():
   assert decode_dv_tt("ºÉÖ¹ÉÖ" + decode_sd_tt("”") + "ÉÉè") == "सुषुप्तौ"
   assert decode_dv_tt("{ÉÊ®ú¹´É" + decode_sd_tt("‰") + "ÉEò&") == "परिष्वञ्जकः"
   assert decode_dv_tt("®úÉ" + decode_sd_tt("o") + "ùÉxiÉ") == "राद्धान्त"
+  # Full-body SD-TTSurekh Sanskrit conjunct decoding (keeps o -> दृ)
+  assert decode_sd_tt("ºÉ´ÉÇ¨Éƒó³ý¨ÉÉƒó²ªÉÆ", full=True) == "सर्वमङ्गळमाङ्गळ्यं"
+  assert decode_sd_tt("B¹É ªÉnÊMÉíõ& GÖòrÎºiÉ¢öiªÉä´ÉÆ", full=True) == "एष यदग्निः क्रुद्धस्तिष्ठत्येवं"
+  assert decode_sd_tt("EÞòiÉYÉi´ÉEÞòiÉPÉîi´É", full=True) == "कृतज्ञत्वकृतघ्नत्व"
+  assert decode_sd_tt("xÉ¨ÉºEòÉ®Énä´É xÉ ¨Éƒó³ýÉSÉ®hÉāôÉäEäò ÊxÉ´Éä¶É(É", full=True) == "नमस्कारादेव न मङ्गळाचरणश्लोके निवेशश्च"
+  assert decode_sd_tt("FòÎSÉiÉÂ ªÉÉ´ÉÊg®õ& iÉÉo¶É ¶ÉÉÛÉÉlÉÇ¨ÉÂ", full=True) == "क्वचित् यावद्गिरः तादृश शास्त्रार्थम्"
+  assert decode_sd_tt("|ÉªÉ‹ÉäxÉ iÉšôIÉhÉ¨ÉÂ ÊuÊVÉâÉ ´ÉÊá", full=True) == "प्रयत्नेन तल्लक्षणम् द्विजिह्वा वह्नि"
+  assert decode_sd_tt("xÉ ÊxÉMÉÞàÉÊiÉ iÉx¨ÉxjÉÉäcÉÉ®hÉÆ iÉWÉxªÉ ¶ÉÖKò", full=True) == "न निगृह्णाति तन्मन्त्रोच्चारणं तज्जन्य शुक्ल"
+  assert decode_sd_tt("iÉº¨ÉÉSUÚôpÉä ªÉYÉä%xÉ´ÉC›ô”Éõ&", full=True) == "तस्माच्छूद्रो यज्ञेऽनवक्लृप्तः"
+  assert decode_sd_tt("$ xÉ¨Éõ& ºÉÖn¶ÉÇxÉÉªÉ +ÛÉÉªÉ ¡ò]Âõ", full=True) == "ॐ नमः सुदर्शनाय अस्त्राय फट्"
+  assert decode_sd_tt("¸ÉÒ¨ÉÉxÉÂ ´Éä\nó]xÉÉlÉÉªÉÇõ& +™ô\nóÉ®õ& ½Ö\n~óiÉ(É", full=True) == "श्रीमान् वेङ्कटनाथार्यः अलङ्कारः हुङ्कृतश्च"
   # DVTTVedicConverter defaults to pure Python (no Selenium needed)
   vedic = DVTTVedicConverter()
   assert vedic.convert("|ÉºiÉÉ´ÉxÉÉ") == "प्रस्तावना"
@@ -218,6 +229,10 @@ def test_walkman_chanakya_converter():
   assert conv.convert("dHkh&dHkh tc dksbZ fdlku ¶lk¡i&lk¡i¸ fpYykrk gqvk") == "कभी-कभी जब कोई किसान “साँप-साँप” चिल्लाता हुआ"
   assert conv.convert("ph”ksa ”k:j") == "चीज़ें ज़रूर"
   assert conv.convert("lkÄõksikÄõ 'kÄïjkpk;Z okÄ~e;") == "साङ्गोपाङ्ग शङ्कराचार्य वाङ्मय"
+  assert conv.convert("i×pe dkekÂh fo\"oOQlsUk") == "पञ्चम कामान्नी विष्वक्सेन"
+  assert conv.convert("fo\"oo~Qlsu i`Fko~Q Hkxoˆks/k;u Hkxo‰Drsjfi Hkk\";s¿uqDre~_") == (
+    "विष्वक्सेन पृथक् भगवद्बोधायन भगवद्भक्तेरपि भाष्येऽनुक्तम्;"
+  )
   assert decode_walkman_chanakya("123", convert_digits=True) == "१२३"
   assert decode_walkman_chanakya("123", convert_digits=False) == "123"
 

@@ -32,8 +32,50 @@ SD_TT_CHAR_MAP = {
   "”": "प्त्",   # U+201D (e.g. सुषुप्त्युत्क्रान्त्योः, सुषुप्तौ)
   "™": "ल",     # U+2122 (Vedic/South-Indian ल, e.g. भूतपाल, स्पष्टलिङ्गता)
   "‰": "ञ्ज्",   # U+2030 (e.g. परिष्वञ्जकः)
-  "o": "द्ध",    # U+006F (e.g. राद्धान्त)
+  "o": "द्ध",    # U+006F (supplemental 1-char SD-TTSurekh-Normal span, e.g. राद्धान्त)
 }
+
+# Full-body SD-TTSurekh conjunct overrides (applied BEFORE DV-TT replacements when
+# decoding standalone SD-TTSurekh body text; keeps 'o' -> दृ as in DV-TT).
+_SD_TT_FULL_REPLACEMENTS = (
+  ("\n~", "ङ्कृ"),  # byte 0x0A + ~ (e.g. हुङ्कृतश्च)
+  ("Y~", "ङ्कृ"),   # variant seen in अलङ्कृता
+  ("\nó", "ङ्क"),   # byte 0x0A + spacer (e.g. वेङ्कटनाथार्यः, अलङ्कारः, शङ्का)
+  ("C›", "क्लृ"),   # e.g. अनवक्लृप्त
+  ("ˆ", "ञ्च्"),
+  ("Ÿ", "ष्ट"),
+  ("”", "प्त्"),
+  ("™", "ल"),
+  ("‰", "ञ्ज्"),
+  ("ƒ", "ङ्ग"),
+  ("‚", "ङ्ख"),
+  ("„", "ङ्घ"),
+  ("‘", "द्भ"),
+  ("’", "द्ग"),
+  ("˜", "ङ्क्त"),
+  ("•", "ङ्क्त"),
+  ("ā", "श्ल"),
+  ("š", "ल्ल"),
+  ("à", "ह्ण"),
+  ("á", "ह्न"),
+  ("â", "ह्व"),
+  ("í", "्न"),
+  ("î", "्न"),
+  ("ï", "्न"),
+  ("›", "ऌ"),
+  ("$", "ॐ"),
+  ("(", "श्च्"),
+  ("‹", "त्न्"),
+  ("D", "क्क"),
+  ("F", "क्व"),
+  ("K", "क्ल"),
+  ("W", "ज्ज्"),
+  ("c", "च्च्"),
+  ("g", "द्ग"),
+  ("¢", "ष्ठ"),
+  ("Û", "स्त्र्"),
+  ("~", "ृ"),
+)
 
 # Private sentinels for visual-to-logical reordering (never appear in real input).
 _I_MATRA = "\ue010"         # short-i (moves right across consonant cluster)
@@ -313,11 +355,25 @@ def decode_dv_tt(text: str, *, vedic: bool = False) -> str:
   return s
 
 
-def decode_sd_tt(text: str) -> str:
-  """Convert C-DAC ``SD-TT*`` supplemental conjunct glyphs to Unicode Devanāgarī."""
+def decode_sd_tt(text: str, *, full: bool = False) -> str:
+  """Convert C-DAC ``SD-TT*`` Sanskrit Devanāgarī glyphs to Unicode Devanāgarī.
+
+  Args:
+    text: Raw text from an ``SD-TT*`` font span.
+    full: When False (default), applies :data:`SD_TT_CHAR_MAP` for short supplemental
+      conjunct spans paired with ``DV-TT*`` (preserving ``o`` -> ``द्ध``). When True,
+      decodes full-body ``SD-TTSurekh`` text (including its Sanskrit conjunct slots
+      and full ``DV-TT`` vowel/repha reordering, keeping ``o`` -> ``दृ``).
+  """
   if not text:
     return ""
-  return "".join(SD_TT_CHAR_MAP.get(ch, ch) for ch in text)
+  if not full:
+    return "".join(SD_TT_CHAR_MAP.get(ch, ch) for ch in text)
+  s = text
+  for old, new in _SD_TT_FULL_REPLACEMENTS:
+    if old in s:
+      s = s.replace(old, new)
+  return decode_dv_tt(s)
 
 
 class DvTtConverter(Converter):

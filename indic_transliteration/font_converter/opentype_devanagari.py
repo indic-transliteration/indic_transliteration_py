@@ -31,7 +31,7 @@ _DEVA_MATRAS = r"[\u093e-\u094c\u0962\u0963]"
 _RE_IMATRA_ANY = re.compile(
   rf"\u093f(?P<reph>{_REPH_SENTINEL})?(?P<mark>[\u0901\u0902])?(?P<cluster>{_DEVA_CLUSTER})"
 )
-_RE_REPH = re.compile(rf"({_DEVA_CLUSTER}{_DEVA_MATRAS}*){_REPH_SENTINEL}")
+_RE_REPH = re.compile(rf"({_DEVA_CLUSTER}(?:\u094d|{_DEVA_MATRAS}*)){_REPH_SENTINEL}")
 
 
 def strip_subset_prefix(font_name: str) -> str:

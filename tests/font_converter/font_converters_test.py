@@ -325,6 +325,40 @@ def test_opentype_absorbed_mark_context_subst():
   assert g2u["imatra_reph"] == "ि\ue000"
   assert decode_devanagari_visual("प्रणता" + g2u["imatra_reph"] + "तहरं", None) == "प्रणतार्तिहरं"
   assert decode_devanagari_visual("श्रीिन" + g2u["imatra_m"] + "ध", None) == "श्रीनिधिं"
+  # Post-halant repha (e.g. रिसर्च् = रिसच् + _REPH_SENTINEL)
+  assert decode_devanagari_visual("िरसच्\ue000", None) == "रिसर्च्"
+
+
+def test_sanskrit99_and_sanskrit98_converters():
+  from indic_transliteration.font_converter.sanskrit99 import (
+    Sanskrit98Converter,
+    Sanskrit99Converter,
+    decode_sanskrit99,
+  )
+
+  c99 = Sanskrit99Converter()
+  assert c99.convert(". ïI>.") == "॥ श्रीः॥"
+  assert c99.convert("Aae< ztdU;{yp³aNtmaiyÊvaRidgvRkay nm>") == "ओं शतदूषण्यपक्रान्तमायिदुर्वादिगर्वकाय नमः"
+  assert c99.convert("Aitmanu;zIlv&Äve;E> Aitv&Äamriv³màtapE>,") == (
+    "अतिमानुषशीलवृत्तवेषैः अतिवृत्तामरविक्रमप्रतापैः।"
+  )
+  assert c99.convert("ða¸yaNymUNynupmSy prSy xaça>. 15.") == "श्लाघ्यान्यमून्यनुपमस्य परस्य धाम्नाः॥ १५॥"
+  assert c99.convert("v¿Xvja»‚zsuxaklzatpÇ-") == "वज्रध्वजाङ्कुशसुधाकलशातपत्र-"
+  assert c99.convert("TyaÔIRkraeit ivÊ;a< ùdy< tdett!.") == "त्यार्द्रीकरोति विदुषां हृदयं तदेतत्॥"
+  assert c99.convert("tIw¡ sv¡") == "तीर्थं सर्वं"
+  assert decode_sanskrit99("101", devanagari_digits=False) == "101"
+
+  c98 = Sanskrit98Converter()
+  assert c98.convert(". ïImte vk…¦-U;[ mha deizkay nm>.") == "॥ श्रीमते वकुळभूषण महा देशिकाय नमः॥"
+  assert c98.convert("AacayR -i− pir pUt<") == "आचार्य भक्ति परि पूतं"
+  assert c98.convert("%Ì¯ŸtImupin;Tsu ingUFmwR<") == "उद्गृह्णतीमुपनिषत्सु निगूढमर्थं"
+  assert c98.convert("à-avpirpi±màimit-artIs<pd>.40.") == "प्रभावपरिपक्त्रिमप्रमितिभारतीसंपदः॥४०॥"
+  assert c98.convert("zuk> kei¦ zuk> ¬¯Ý>") == "शुकः केळि शुकः कॢप्तः"
+  assert c98.convert("yÖeÇizorSpNde ivñmet™viSwtm!.3.") == "यद्वेत्रशिखरस्पन्दे विश्वमेतद्व्यवस्थितम्॥३॥"
+  assert c98.convert("]ama kaEmairlaei´jRgit guémt< gaErvaÎƒrvaNt<") == (
+    "क्षामा कौमारिलोक्तिर्जगति गुरुमतं गौरवाद्दूरवान्तं"
+  )
+
 
 
 

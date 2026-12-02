@@ -213,6 +213,9 @@ def test_aps_dv_converter():
   assert conv.convert("M}eskeâ-ÉÙesve meef÷hleb") == "श्लोक-द्वयेन सङ्क्षिप्तं"
   assert conv.convert("hetpevecenb Jeâefj<Ùes") == "पूजनमहं करिष्ये"
   assert conv.convert("lelkeâw¿Ùe&™heb") == "तत्कैङ्कर्यरूपं"
+  assert conv.convert("lÙeòeäkee Yegòeäkee") == "त्यक्त्वा भुक्त्वा"
+  assert conv.convert("efhele¸ved ovleheÝer GâOke&ieeÙe") == "पितॄन् दन्तपङ्क्ती ऊर्ध्वगाय"
+  assert conv.convert("5 ² 5 · 25") == "5 × 5 = 25"
   assert decode_aps_dv("123", convert_digits=True) == "१२३"
   assert decode_aps_dv("123", convert_digits=False) == "123"
 

@@ -24,7 +24,7 @@ _I_SENTINEL = "\ue030"      # short-i (ef, eq) before visual-to-logical shift
 _I_ANUSVARA = "\ue032"      # short-i + anusvāra (eE, eé) before visual-to-logical shift
 _REPHA = "\ue031"           # repha (&)
 _CONS = r"[क-हक़-य़ळ]"
-_MATRAS = "ािीुूृॢेैोौंःँॅ"
+_MATRAS = "ािीुूृॄॢेैोौंःँॅ"
 _DEV_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 
 # Ordered replacement pairs derived from the canonical APS-DV-PRAKASH layout.
@@ -50,6 +50,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("eWâ", "eâW"),
   # Composite glyphs with matra + repha / anusvāra
   ("òeâ", "क्त"),
+  ("òeä", "क्त्"),
   ("eR", "ीं"),
   ("Dee@", "ऑ"),
   ("X", "ें" + _REPHA),
@@ -119,6 +120,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("¿", "ङ्क"),
   ("¼", "ल्ल"),
   ("÷", "ङ्क्ष"),
+  ("Ý", "ङ्क्त"),
   ("²", "×"),
   ("Ö", "ह्न"),
   ("Ø", "प्र्"),
@@ -178,6 +180,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("De", "अ"),
   ("F&", "ई"),
   ("F", "इ"),
+  ("Gâ", "ऊ"),
   ("G", "उ"),
   ("è", "ऌ"),
   ("S", "ए"),
@@ -241,6 +244,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("t", "ू"),
   ("Ò", "ू"),
   ("=", "ृ"),
+  ("¸", "ॄ"),
   ("ï", "ॢ"),
   ("s", "े"),
   ("w", "ै"),
@@ -255,6 +259,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("Ê", "॰"),
   ("Q", "ैं"),
   ("W", "ें"),
+  ("·", "="),
   ("&", _REPHA),
 )
 

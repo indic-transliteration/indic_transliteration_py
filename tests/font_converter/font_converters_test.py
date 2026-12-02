@@ -361,6 +361,38 @@ def test_sanskrit99_and_sanskrit98_converters():
   )
 
 
+def test_inai_and_mylai_sri_tamil_converters():
+  from indic_transliteration.font_converter.tamil import (
+    InaiTamilConverter,
+    decode_inai_tamil,
+    decode_inai_tamil_runs,
+    decode_mylai_sri_tamil,
+  )
+
+  # Type0 Identity-H subset (winansi_subset=False) vs TrueType WinAnsi subset (winansi_subset=True)
+  cid_conv = InaiTamilConverter(winansi_subset=False)
+  win_conv = InaiTamilConverter(winansi_subset=True)
+  assert cid_conv.convert("£b»bµ\x97iß") == "நாராயணனே"
+  assert cid_conv.convert("©»\x9d¢Ç") == "பரதத்வ"
+  assert win_conv.convert("m") == "ம்"
+  assert cid_conv.convert("m") == "ஆ"
+  assert decode_inai_tamil("i¯bõ", winansi_subset=False) == "மோக்ஷ"
+  assert decode_mylai_sri_tamil("'") == "எ"
+  assert decode_mylai_sri_tamil("ki") == "கி"
+  assert decode_mylai_sri_tamil("cI") == "சீ"
+  # Cross-span pre-base vowel reordering across WinAnsi (flags&4) and Type0 (flags==0) runs
+  assert decode_inai_tamil_runs([("e", True), ("©¼µ£", False), ("m", True), ("π", False)]) == "பெரியநம்பி"
+  assert decode_mylai_sri_tamil("'") + decode_inai_tamil_runs([("me", True), ("©¾¯bßbi»b", False), ("?", True)]) == "எம்பெருமானாரோ?"
+  # Unattached WinAnsi/MacRoman 'e' before pulli-consonant decodes as எ (எத்தை, எங்கே, என்)
+  assert decode_inai_tamil_runs([("e", True), ("\x85¢\x9d¢\x9e", False), ("n", True)]) == "செத்தத்தின்"
+  assert decode_inai_tamil_runs([("e", True), ("¢j\x9d", False)]) == "எத்தை"
+  assert decode_inai_tamil_runs([("e", True), ("\x84iy", False)]) == "எங்கே"
+  assert decode_inai_tamil_runs([("e", True), ("n", True)]) == "என்"
+  # Stray space shim between pre-base ை (j) and consonant (e.g. கருணை)
+  assert decode_inai_tamil_runs([("y¾j", False), (" ", True), ("\x97", False)]) == "கருணை"
+
+
+
 
 
 

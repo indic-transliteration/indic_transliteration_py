@@ -7,7 +7,7 @@ implementations with zero external dependencies.
 from __future__ import annotations
 
 import re
-from typing import Dict, Optional
+from typing import Dict, Optional, Sequence, Tuple
 
 from indic_transliteration.font_converter import Converter
 
@@ -15,6 +15,11 @@ from indic_transliteration.font_converter import Converter
 _TAM_E = "\ue101"   # ெ (U+0BC6)
 _TAM_EE = "\ue102"  # ே (U+0BC7)
 _TAM_AI = "\ue103"  # ை (U+0BC8)
+
+# Internal sentinels for InaiKathir / InaiMathi pre-base vowel signs.
+_INAI_E = "\ue201"   # pre-base ெ (or MacRoman எ when unattached)
+_INAI_EE = "\ue202"  # pre-base ே
+_INAI_AI = "\ue203"  # pre-base ை
 
 # Standard Tamil Monolingual (TAM / SaiIndira / Mylai) Windows-1252 -> Unicode map.
 TAM_CHAR_MAP: Dict[str, str] = {
@@ -145,6 +150,79 @@ _RE_UNI_TAM_PRE = re.compile(rf"([\u0bc6\u0bc7\u0bc8])({_TAMIL_BASE})")
 
 # Known TAM-encoded Tamil font family substrings (case-insensitive).
 TAM_FONT_FAMILIES = ("saiindira", "mylai", "tam_", "tam-", "tmnews", "tmmadurai", "tamkadambri")
+
+# Known InaiKathir / InaiMathi legacy Tamil font family substrings (case-insensitive).
+INAI_FONT_FAMILIES = ("inaikathir", "inaimathi")
+
+# Known Mylai-Sri legacy Tamil font family substrings (case-insensitive).
+MYLAI_SRI_FONT_FAMILIES = ("mylai-sri", "mylaisri")
+
+# Shared glyph map for InaiKathir / InaiMathi legacy Tamil subsets (visually verified).
+INAI_BASE_CHAR_MAP: Dict[str, str] = {
+  "L": "ள்", "N": "ண்", "R": "ற்", "S": "ஸ்",
+  "a": "அ", "b": "ா", "c": "ஈ", "d": "ட்",
+  "f": "ஆ", "g": "இ", "j": _INAI_AI,
+  "k": "க்", "l": "ல்", "n": "ன்",
+  "o": "ஒ", "p": "ப்", "r": "ர்", "u": "உ",
+  "{": "கீ", "|": "கு", "}": "கூ",
+  "\x84": "ங்", "\x85": "ச", "\x87": "சீ", "\x88": "சு", "\x8a": "ச்", "\x8b": "ஞ",
+  "\x91": "ட", "\x92": "டி", "\x93": "டீ", "\x94": "டு",
+  "\x97": "ண", "\x98": "ணி", "\x9d": "த", "\x9e": "தி", "\x9f": "தீ", "\xa0": "து",
+  "\xa2": "த்", "\xa3": "ந", "\xa4": "நி", "\xa5": "நீ", "\xa6": "நு", "\xa8": "ந்",
+  "\xa9": "ப", "\xab": "பீ", "\xac": "பு", "\xad": "பூ",
+  "\xaf": "ம", "\xb0": "மி", "\xb3": "மூ",
+  "\xb5": "ய", "\xb6": "யி", "\xb8": "யு", "\xb9": "யூ",
+  "\xbb": "ர", "\xbc": "ரி", "\xbd": "ரீ", "\xbe": "ரு",
+  "\xc1": "ல", "\xc2": "லி", "\xc4": "லு",
+  "\xc7": "வ", "\xc8": "வி", "\xc9": "வீ", "\xca": "வு",
+  "\xcd": "ழ", "\xce": "ழி", "\xd0": "ழு",
+  "\xd3": "ள", "\xd4": "ளி", "\xd6": "ளு",
+  "\xd9": "ற", "\xda": "றி", "\xdc": "று",
+  "\xdf": "ன", "\xe0": "னி",
+  "\xe5": "ஜ", "\xed": "ஸ", "\xf1": "ஹ", "\xf5": "க்ஷ", "\xf9": "ஸ்ரீ",
+  "\u01cc": "ஞ்", "\u039d": "ணு", "\u03bc": "மு", "\u03bd": "னு", "\u03c0": "பி", "\u03c7": "சி",
+}
+
+# Type0 / Identity-H subset (PyMuPDF span flags & 4 == 0).
+INAI_CID_CHAR_MAP: Dict[str, str] = {
+  **INAI_BASE_CHAR_MAP,
+  "e": "எ",
+  "i": _INAI_EE,
+  "m": "ஆ",
+  "v": "ஓ",
+  "y": "க",
+  "z": "கி",
+}
+
+# TrueType / WinAnsi subset (PyMuPDF span flags & 4 != 0).
+INAI_WINANSI_CHAR_MAP: Dict[str, str] = {
+  **INAI_BASE_CHAR_MAP,
+  "e": _INAI_E,
+  "i": "இ",
+  "m": "ம்",
+  "v": "வ்",
+  "y": "ய்",
+  "z": "ழ்",
+}
+
+_INAI_CID_TRANS = str.maketrans(INAI_CID_CHAR_MAP)
+_INAI_WINANSI_TRANS = str.maketrans(INAI_WINANSI_CHAR_MAP)
+
+_INAI_CONS = r"(?:க்ஷ|[\u0b95-\u0bb9])"
+_RE_INAI_O = re.compile(rf"{_INAI_E} ?({_INAI_CONS})ா")
+_RE_INAI_OO = re.compile(rf"{_INAI_EE} ?({_INAI_CONS})ா")
+_RE_INAI_AU = re.compile(rf"{_INAI_E} ?({_INAI_CONS})ள")
+_RE_INAI_E = re.compile(rf"{_INAI_E} ?({_INAI_CONS})(?![\u0bbe-\u0bcd])")
+_RE_INAI_EE = re.compile(rf"{_INAI_EE} ?({_INAI_CONS})(?![\u0bbe-\u0bcd])")
+_RE_INAI_AI = re.compile(rf"{_INAI_AI} ?({_INAI_CONS})(?![\u0bbe-\u0bcd])")
+_RE_INAI_UNATTACHED_E = re.compile(rf"{_INAI_E}(?=[\u0b80-\u0bff])")
+
+# Mylai-Sri legacy Tamil fragments encountered alongside InaiKathir / InaiMathi.
+MYLAI_SRI_CHAR_MAP: Dict[str, str] = {
+  "'": "எ",
+  "ki": "கி",
+  "cI": "சீ",
+}
 
 # Mapping from e-Grantamil post-table glyph names to Tamil/Grantha Unicode.
 EGRANTAMIL_GLYPH_NAME_MAP: Dict[str, str] = {
@@ -336,11 +414,74 @@ def decode_egrantamil(text: str, char_map: Optional[Dict[str, str]] = None) -> s
   return reorder_tamil_visual(text)
 
 
+def reorder_inai_tamil_sentinels(text: str) -> str:
+  """Reorder pre-base vowel sentinels produced during InaiKathir / InaiMathi decoding."""
+  text = _RE_INAI_O.sub(r"\1ொ", text)
+  text = _RE_INAI_OO.sub(r"\1ோ", text)
+  text = _RE_INAI_AU.sub(r"\1ௌ", text)
+  text = _RE_INAI_E.sub(r"\1ெ", text)
+  text = _RE_INAI_EE.sub(r"\1ே", text)
+  text = _RE_INAI_AI.sub(r"\1ை", text)
+  # Unattached _INAI_E before a Tamil pulli/vowel-signed cluster (e.g. எத்தை, எங்கே, என்)
+  # originates from a MacRomanEncoding subset of InaiKathir where 0x65 ('e') is எ.
+  text = _RE_INAI_UNATTACHED_E.sub("எ", text)
+  return text.replace(_INAI_E, "ெ").replace(_INAI_EE, "ே").replace(_INAI_AI, "ை")
+
+
+def decode_inai_tamil(text: str, winansi_subset: bool = False, reorder: bool = True) -> str:
+  """Decode InaiKathir / InaiMathi legacy Tamil text to Unicode Tamil.
+
+  PDF writers (e.g. Adobe Distiller) frequently split InaiKathir/InaiMathi into a
+  Type0 Identity-H subset (``winansi_subset=False``, PyMuPDF ``flags & 4 == 0``) and
+  a TrueType WinAnsiEncoding subset (``winansi_subset=True``, ``flags & 4 != 0``)
+  which map ASCII ``e, i, m, v, y, z`` to different glyphs.
+  """
+  if not text:
+    return text
+  mapped = text.translate(_INAI_WINANSI_TRANS if winansi_subset else _INAI_CID_TRANS)
+  return reorder_inai_tamil_sentinels(mapped) if reorder else mapped
+
+
+def decode_mylai_sri_tamil(text: str) -> str:
+  """Decode ``Mylai-Sri`` legacy Tamil span fragments to Unicode Tamil."""
+  if not text:
+    return text
+  out = text
+  for k, v in MYLAI_SRI_CHAR_MAP.items():
+    out = out.replace(k, v)
+  return out
+
+
+def decode_inai_tamil_runs(runs: Sequence[Tuple[str, bool]]) -> str:
+  """Decode contiguous ``(raw_text, is_winansi_subset)`` InaiKathir/InaiMathi runs.
+
+  Maps each sub-run with its corresponding table first, then reorders pre-base vowel
+  signs across the joined string so cross-span ``e`` (``ெ``) + consonant pairs combine.
+  """
+  if not runs:
+    return ""
+  mapped = "".join(
+    decode_inai_tamil(raw, winansi_subset=is_winansi, reorder=False)
+    for raw, is_winansi in runs
+  )
+  return reorder_inai_tamil_sentinels(mapped)
+
+
 class TamConverter(Converter):
   """Converter for TAM (Tamil Monolingual / SaiIndira / Mylai) encoded Tamil text."""
 
   def convert(self, text: str) -> str:
     return decode_tam_tamil(text)
+
+
+class InaiTamilConverter(Converter):
+  """Converter for InaiKathir / InaiMathi legacy Tamil font encoding."""
+
+  def __init__(self, winansi_subset: bool = False):
+    self.winansi_subset = winansi_subset
+
+  def convert(self, text: str) -> str:
+    return decode_inai_tamil(text, winansi_subset=self.winansi_subset)
 
 
 class EGrantamilConverter(Converter):

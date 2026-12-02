@@ -392,6 +392,26 @@ def test_inai_and_mylai_sri_tamil_converters():
   assert decode_inai_tamil_runs([("y¾j", False), (" ", True), ("\x97", False)]) == "கருணை"
 
 
+def test_chanakya_converter():
+  from indic_transliteration.font_converter.chanakya import (
+    ChanakyaConverter,
+    decode_chanakya,
+  )
+
+  conv = ChanakyaConverter()
+  assert conv.convert("SﬂÃ—Á‚h— üÊË◊ÊŸÁ◊ÃªÈáÊ÷Í◊Ê ∑§L§áÊÿÊ") == "स्वतःसिद्धः श्रीमानमितगुणभूमा करुणया"
+  assert conv.convert("ÁﬂœÊÿ ’˝rÊÔÊŒËŸ˜Ô ÁﬂÃ⁄UÁÃ ÁŸ¡ÊŒ\uf8ff‡Ê◊Á¬ ÿ—–") == "विधाय ब्रह्मादीन् वितरति निजादेशमपि यः।"
+  assert conv.convert("◊È◊ÈˇÊÈŒ\uf8ff¸ﬂ\uf8ff‡Ê¢ Ã◊„◊UÁœªë¿UÊÁ◊ ‡Ê⁄UáÊ◊˜ÔH") == "मुमुक्षुर्देवेशं तमहमधिगच्छामि शरणम्॥"
+  assert conv.convert("ÃS◊ÊµUrÊÔáÊÊ\uf8ff Á¬ÃÎÎáÊÊ◊\uf8ffﬂ øãº˝◊‚—") == "तस्माद्ब्रह्मणो पितॄणामेव चन्द्रमसः"
+  assert conv.convert("•¬˝ÊÌÕÃÊ\uf8ff FÊàﬂÊ ÷È¢Q\uf8ff§ ‚VÔ‰UÔ‹Ê¢") == "अप्रार्थितो स्नात्वा भुंक्ते सङ्कुलां"
+  assert conv.convert("ÃîÊ¢ ÃÑ¢ ÃŒŸ◊˜") == "तज्जं तल्लं तदनम्"
+  assert conv.convert("Ä‹\uf8ff‡Ê— »§‹\uf8ffŸ Á„U ¬ÈŸŸ¸ﬂÃÊ¢ ÁﬂœûÊ\uf8ff–") == "क्लेशः फलेन हि पुनर्नवतां विधत्ते।"
+  assert conv.convert("‚◊¤ÊŸÊ „U°Í œ⁄\uf8ffUÿÙ›ÈU") == "समझना हूँ धरेयोळु"
+  assert decode_chanakya("74", devanagari_digits=True) == "७४"
+  assert decode_chanakya("74", devanagari_digits=False) == "74"
+
+
+
 
 
 

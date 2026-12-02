@@ -233,6 +233,9 @@ def test_walkman_chanakya_converter():
   assert conv.convert("fo\"oo~Qlsu i`Fko~Q Hkxoˆks/k;u Hkxo‰Drsjfi Hkk\";s¿uqDre~_") == (
     "विष्वक्सेन पृथक् भगवद्बोधायन भगवद्भक्तेरपि भाष्येऽनुक्तम्;"
   )
+  assert conv.convert("ijk'kjHkêð ijkÄï˜'k prq\"VÔ izLrkoksåhFk /qzok") == (
+    "पराशरभट्ट पराङ्कुश चतुष्ट्य प्रस्तावोद्गीथ ध्रुवा"
+  )
   assert decode_walkman_chanakya("123", convert_digits=True) == "१२३"
   assert decode_walkman_chanakya("123", convert_digits=False) == "123"
 

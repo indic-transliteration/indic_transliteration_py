@@ -50,7 +50,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("Š", "८"),
   ("‹", "९"),
   ("Œ", "०"),
-  ("å", "०"),
+  ("å", "द्ग"),
   ("ý", "३"),
   ("œ", "द्ब्र"),
   # Independent vowels
@@ -162,6 +162,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("ä", "त्त"),
   ("{", "क्ष्"),
   ("K", "ज्ञ"),
+  ("êð", "ट्ट"),
   ("ê", "ट्ट"),
   ("Í", "ट्ट"),
   ("ë", "ट्ठ"),
@@ -170,7 +171,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("Ï", "ड्ड"),
   ("ì", "ड्ड"),
   ("ï", "ड्ढ"),
-  ("Ô", "ड्ढ"),
+  ("Ô", "्य"),
   ("Ù", "त्त्"),
   ("Ú", "फ्र"),
   ("Ů", "त्त्"),
@@ -181,7 +182,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("í", "द्द"),
   ("Ľ", "द्ध"),
   ("¼", "द्ध"),
-  ("˜", "द्भ"),
+  ("˜", "ु"),
   ("ö", "द्भ"),
   ("|", "द्य"),
   ("}", "द्व"),
@@ -313,7 +314,8 @@ def decode_walkman_chanakya(text: str, *, convert_digits: bool = False) -> str:
   )
   out = out.replace(_REPHA, "र्")
 
-  # Fix misordered anusvāra/candrabindu before vowel sign, duplicate vowel signs, decimal dots
+  # Fix misordered vowel+rakāra, anusvāra/candrabindu before vowel sign, duplicate vowel signs, decimal dots
+  out = re.sub(r"([ािीुूृेैोौ])(्र)", r"\2\1", out)
   out = re.sub(r"([ंँ॰])([ािीुूृेैोौ])", r"\2\1", out)
   out = re.sub(r"([ािीुूृेैोौंँ])([ािीुूृेैोौ])", r"\1", out)
   out = re.sub(r"([0-9])ण्", r"\1.", out)

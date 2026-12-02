@@ -149,7 +149,7 @@ _RE_UNI_TAM_AU = re.compile(rf"\u0bc6({_TAMIL_BASE})\u0bd7")
 _RE_UNI_TAM_PRE = re.compile(rf"([\u0bc6\u0bc7\u0bc8])({_TAMIL_BASE})")
 
 # Known TAM-encoded Tamil font family substrings (case-insensitive).
-TAM_FONT_FAMILIES = ("saiindira", "mylai", "tam_", "tam-", "tmnews", "tmmadurai", "tamkadambri")
+TAM_FONT_FAMILIES = ("saiindira", "mylai", "tam_", "tam-", "tmnews", "tmmadurai", "tamkadambri", "tscu")
 
 # Known InaiKathir / InaiMathi legacy Tamil font family substrings (case-insensitive).
 INAI_FONT_FAMILIES = ("inaikathir", "inaimathi")
@@ -312,6 +312,19 @@ LATHA_GLYPH_NAME_MAP: Dict[str, str] = {
   "glyph189": "\u0bc0",  # ீ vowel sign ī variant (e.g. வீ)
 }
 
+# Microsoft Latha Tamil bold/heading ligatures emitted as Latin-1 bytes 0xA2..0xAF when
+# Adobe Distiller/Word omits them from ToUnicode (common in Sadagopan.org Tamil PDFs).
+LATHA_PDF_LIGATURE_MAP: Dict[str, str] = {
+  "\u00a2": "து",
+  "\u00a5": "நூ",
+  "\u00a9": "பு",
+  "\u00ab": "மு",
+  "\u00ac": "மூ",
+  "\u00ad": "யு",
+  "\u00af": "ரு",
+}
+_LATHA_PDF_LIGATURE_TRANS = str.maketrans(LATHA_PDF_LIGATURE_MAP)
+
 # Microsoft Nirmala UI (4658 glyphs, upem=2048, asc=2210, desc=-514) Tamil shaped-ligature
 # glyph-ID names (/gNNNN) omitted from PDF ToUnicode CMaps by Adobe Distiller.
 NIRMALA_TAMIL_GLYPH_MAP: Dict[str, str] = {
@@ -439,6 +452,14 @@ def decode_arial_unicode_tamil(text: str) -> str:
   text = text.translate(_ARIAL_UNICODE_TAMIL_TRANS)
   text = text.replace("\u0bbe\u0bbf", "ரி").replace("\u0bbe\u0bc0", "ரீ")
   return reorder_tamil_visual(text)
+
+
+def decode_latha_pdf_tamil(text: str) -> str:
+  """Decode ``Latha`` PDF-extracted Tamil containing ``0xA2..0xAF`` heading ligatures
+  and visual pre-base vowel signs."""
+  if not text:
+    return text
+  return reorder_tamil_visual(text.translate(_LATHA_PDF_LIGATURE_TRANS))
 
 
 def decode_egrantamil(text: str, char_map: Optional[Dict[str, str]] = None) -> str:

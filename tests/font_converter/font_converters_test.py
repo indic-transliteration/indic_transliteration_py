@@ -423,8 +423,21 @@ def test_arial_unicode_tamil_decoder():
   assert decode_arial_unicode_tamil("ᾙᾞகவிழ் ெதன்திᾞ மாᾢᾞஞ் ேசாைல மைல ᾙகுந்தற்கு") == "முருகவிழ் தென்திரு மாலிருஞ் சோலை மலை முகுந்தற்கு"
   assert decode_arial_unicode_tamil("ஒᾞகவி கற்கிᾔம் ஞானᾙம் ᾪᾌம் உதவிᾌேம.") == "ஒருகவி கற்கினும் ஞானமும் வீடும் உதவிடுமே."
   assert decode_arial_unicode_tamil("ேபால்திாி வாராய் ரங்கலῆமீ தயாᾭந்தேவ") == "போல்திரி வாராய் ரங்கலக்ஷ்மீ தயாஸிந்தவே"
+  assert decode_arial_unicode_tamil("பூᾏலை") == "பூணூலை"
   assert decode_latha_pdf_tamil("சிறப்© பாயிரம்") == "சிறப்பு பாயிரம்"
   assert decode_latha_pdf_tamil("எம்ெப¯மானார் ¢தி ¥ல் «தல் ¬ன்றாம் ெசய்\xadள்") == "எம்பெருமானார் துதி நூல் முதல் மூன்றாம் செய்யுள்"
+
+
+def test_arial_unicode_devanagari_decoder():
+  from indic_transliteration.font_converter.opentype_devanagari import (
+    decode_arial_unicode_devanagari,
+  )
+
+  assert decode_arial_unicode_devanagari("नमस्ते पᲱकालज्ञ पᲱकाल परायण") == "नमस्ते पञ्चकालज्ञ पञ्चकाल परायण"
+  assert decode_arial_unicode_devanagari("अ᳥दलप᳑ाय िस\u1ccdैस्समाकीणर्ं धमᲀ रक्षति") == "अष्टदलपद्माय सिद्धैस्समाकीणर्ं धर्मो रक्षति"
+  assert decode_arial_unicode_devanagari("तस्मा᭜प᳑ा᭜समभव᭞ᮩᳬा सवᲈ चन्ᮤाकᲆ िनᳶमतः") == "तस्मात्पद्मात्समभवद्ब्रह्मा सर्वं चन्द्रार्कौ निर्मितः"
+  assert decode_arial_unicode_devanagari("कᳯठनि᳟Ქनः ᳣᭯णः यः कि᳟᭒ᰫयते श᭣दः") == "कठिनश्चिक्कनः श्लक्ष्णः यः कश्चिच्छ्रूयते शब्दः"
+  assert decode_arial_unicode_devanagari("चण्डाय᳇ारपालाय सवᱷभ्योभगव\u1ccfारपालेभ्यो पᳯरमानािन") == "चण्डायद्वारपालाय सर्वेभ्योभगवद्द्वारपालेभ्यो परिमानानि"
 
 
 

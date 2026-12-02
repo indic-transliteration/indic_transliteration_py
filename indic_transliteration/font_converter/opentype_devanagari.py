@@ -430,6 +430,108 @@ def decode_devanagari_visual(text: str, pua_map: Optional[Dict[str, str]] = None
   return text
 
 
+# Microsoft Arial Unicode MS Devanagari shaped-ligature GIDs (0x1B43..0x1CF6) emitted
+# as Balinese/Lepcha/Ol-Chiki/Vedic Unicode chars when PDF ToUnicode CMaps omit CIDs.
+ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP: Dict[str, str] = {
+  # Half-consonants and core conjuncts (0x1B43..0x1B6F)
+  "\u1b43": "क्ष",
+  "\u1b4d": "क्",
+  "\u1b4e": "ख्",
+  "\u1b52": "च्",
+  "\u1b53": "छ्",
+  "\u1b54": "ज्",
+  "\u1b56": "ञ्",
+  "\u1b57": "ट्",
+  "\u1b59": "ड्",
+  "\u1b5b": "ण्",
+  "\u1b5c": "त्",
+  "\u1b5e": "द्",
+  "\u1b5f": "ध्",
+  "\u1b63": "ब्",
+  "\u1b64": "भ्",
+  "\u1b66": "य्",
+  "\u1b68": "ल्",
+  "\u1b6b": "श्",
+  "\u1b6c": "ष्",
+  "\u1b6f": "क्ष्",
+  # Rakar (-ra) ligatures (0x1B93..0x1BB3)
+  "\u1b93": "क्र",
+  "\u1b95": "ग्र",
+  "\u1b96": "घ्र",
+  "\u1b99": "छ्र",
+  "\u1ba2": "त्र",
+  "\u1ba4": "द्र",
+  "\u1ba7": "प्र",
+  "\u1ba9": "ब्र",
+  "\u1bab": "म्र",
+  "\u1bb0": "श्र",
+  "\u1bb2": "स्र",
+  "\u1bb3": "ह्र",
+  # Shaped ligatures, matra+reph combinations, and matra variants (0x1C2B..0x1CF6)
+  "\u1c2b": "छ्रू",
+  "\u1c5f": "हु",
+  "\u1c61": "हृ",
+  "\u1c67": "रु",
+  "\u1c68": "रू",
+  "\u1c6b": "त्त",
+  "\u1c6c": "त्त्",
+  "\u1c6d": "ीं",
+  "\u1c6e": "ी" + _REPH_SENTINEL,
+  "\u1c77": "े" + _REPH_SENTINEL,
+  "\u1c79": "ैं",
+  "\u1c7a": "ै" + _REPH_SENTINEL,
+  "\u1c80": "ो" + _REPH_SENTINEL,
+  "\u1c83": "ो" + _REPH_SENTINEL,
+  "\u1c86": "ौ" + _REPH_SENTINEL,
+  "\u1c88": _REPH_SENTINEL + "ं",
+  "\u1c90": "ॐ",
+  "\u1ca4": "क्व",
+  "\u1ca5": "क्क",
+  "\u1ca6": "क्त",
+  "\u1ca8": "ग्न",
+  "\u1cac": "च्च",
+  "\u1caf": "ज्ज",
+  "\u1cb1": "ञ्च",
+  "\u1cc0": "त्न",
+  "\u1cc3": "द्घ",
+  "\u1cc4": "द्ग",
+  "\u1cc7": "द्व",
+  "\u1cc8": "द्व्य",
+  "\u1cca": "द्भ",
+  "\u1ccc": "द्भ्य",
+  "\u1ccd": "द्ध",
+  "\u1cce": "द्भ्",
+  "\u1ccf": "द्द्व",
+  "\u1cd1": "द्म",
+  "\u1cd2": "द्य",
+  "\u1cd6": "न्न",
+  "\u1cd9": "प्त",
+  "\u1cdc": "म्न",
+  "\u1cde": "व्य",
+  "\u1cdf": "श्च",
+  "\u1ce1": "श्व",
+  "\u1ce3": "श्ल",
+  "\u1ce5": "ष्ट",
+  "\u1ce7": "ष्ठ",
+  "\u1ce9": "स्न",
+  "\u1ceb": "स्त्र",
+  "\u1cec": "ह्म",
+  "\u1ced": "ह्य",
+  "\u1cef": "\u093f",
+  "\u1cf0": "\u093f",
+  "\u1cf1": "\u0940",
+  "\u1cf2": "\u093f",
+  "\u1cf6": "\u093f" + _REPH_SENTINEL,
+}
+
+
+def decode_arial_unicode_devanagari(text: str) -> str:
+  """Decode ``ArialUnicodeMS`` PDF-extracted Devanagari with unmapped ``0x1B43..0x1CF6`` GIDs."""
+  if not text:
+    return text
+  return decode_devanagari_visual(text, ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP)
+
+
 class OpenTypeDevanagariConverter(Converter):
   """Converter for OpenType Devanagari PUA/visual-order text (e.g. ``Sanskrit2003``)."""
 

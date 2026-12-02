@@ -366,6 +366,7 @@ ARIAL_UNICODE_TAMIL_GLYPH_MAP: Dict[str, str] = {
   "\u1f8c": "டு",
   "\u1f8d": "டூ",
   "\u1f8e": "ணு",
+  "\u1f8f": "ணூ",
   "\u1f90": "து",
   "\u1f91": "தூ",
   "\u1f92": "நு",

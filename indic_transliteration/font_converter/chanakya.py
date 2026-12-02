@@ -31,6 +31,7 @@ _RE_REPH = re.compile(rf"({_CLUSTER}(?:\u094d|{_MATRAS}*)){_REPHA}")
 _RE_REPH_M = re.compile(rf"({_CLUSTER}(?:\u094d|{_MATRAS}*)){_REPHA_ANUSVARA}")
 _RE_NUKTA_SWAP = re.compile(r"([\u093e-\u094d])\u093c")
 _RE_MARK_BEFORE_MATRA = re.compile(r"([\u0901\u0902])([\u093e-\u094c\u0962\u0963])")
+_RE_MATRA_BEFORE_RAKAR = re.compile(r"([\u093e-\u094c])(\u094d\u0930)")
 _DEV_DIGITS = str.maketrans("0123456789", "०१२३४५६७८९")
 
 # Single-character mapping for Summit Indica Chanakya / Natraj (MacRoman decoded).
@@ -193,16 +194,18 @@ def decode_chanakya(text: str, *, devanagari_digits: bool = False) -> str:
   out = _RE_IMATRA.sub(r"\1ि", out)
   out = _RE_IMATRA_REPH.sub(r"र्\1ि", out)
 
-  # 3. Compose independent vowels and two-part vowel signs.
+  # 3. Fix matra-before-rakar (पे्रम -> प्रेम) and mark-before-matra (ाें -> ों, हँू -> हूँ)
+  #    BEFORE independent vowel & two-part matra composition.
+  out = _RE_MATRA_BEFORE_RAKAR.sub(r"\2\1", out)
+  out = _RE_MARK_BEFORE_MATRA.sub(r"\2\1", out)
   out = out.replace("अाे", "ओ").replace("अाै", "औ").replace("अा", "आ")
   out = out.replace("अो", "ओ").replace("अौ", "औ")
   out = out.replace("एे", "ऐ")
   out = out.replace("ाे", "ो").replace("ाै", "ौ")
-  out = out.replace(f"इ{_REPHA}", "ई")
+  out = out.replace(f"इ{_REPHA}", "ई").replace(f"इ{_REPHA_ANUSVARA}", "ईं")
 
-  # 4. Fix nukta / nasalization mark ordering and reorder post-cluster repha.
+  # 4. Fix nukta ordering and reorder post-cluster repha.
   out = _RE_NUKTA_SWAP.sub(r"़\1", out)
-  out = _RE_MARK_BEFORE_MATRA.sub(r"\2\1", out)
   out = _RE_REPH.sub(r"र्\1", out)
   out = _RE_REPH_M.sub(r"र्\1ं", out)
 

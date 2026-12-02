@@ -407,8 +407,20 @@ def test_chanakya_converter():
   assert conv.convert("ÃîÊ¢ ÃÑ¢ ÃŒŸ◊˜") == "तज्जं तल्लं तदनम्"
   assert conv.convert("Ä‹\uf8ff‡Ê— »§‹\uf8ffŸ Á„U ¬ÈŸŸ¸ﬂÃÊ¢ ÁﬂœûÊ\uf8ff–") == "क्लेशः फलेन हि पुनर्नवतां विधत्ते।"
   assert conv.convert("‚◊¤ÊŸÊ „U°Í œ⁄\uf8ffUÿÙ›ÈU") == "समझना हूँ धरेयोळु"
+  assert conv.convert("¬\uf8ff˝◊‚\uf8ff •Ê¢\uf8ff ◊ÈπÊ¢\uf8ff‚\uf8ff „ÈUßZ") == "प्रेमसे ओं मुखोंसे हुईं"
   assert decode_chanakya("74", devanagari_digits=True) == "७४"
   assert decode_chanakya("74", devanagari_digits=False) == "74"
+
+
+def test_arial_unicode_tamil_decoder():
+  from indic_transliteration.font_converter.tamil import decode_arial_unicode_tamil
+
+  assert decode_arial_unicode_tamil("சிறப்ᾗப்பாயிரம்") == "சிறப்புப்பாயிரம்"
+  assert decode_arial_unicode_tamil("திᾞகவி மங்ைக மணவாள வள்ளல் ெசந்ேதன் ᾠளித்ᾐ") == "திருகவி மங்கை மணவாள வள்ளல் செந்தேன் றுளித்து"
+  assert decode_arial_unicode_tamil("ᾙᾞகவிழ் ெதன்திᾞ மாᾢᾞஞ் ேசாைல மைல ᾙகுந்தற்கு") == "முருகவிழ் தென்திரு மாலிருஞ் சோலை மலை முகுந்தற்கு"
+  assert decode_arial_unicode_tamil("ஒᾞகவி கற்கிᾔம் ஞானᾙம் ᾪᾌம் உதவிᾌேம.") == "ஒருகவி கற்கினும் ஞானமும் வீடும் உதவிடுமே."
+  assert decode_arial_unicode_tamil("ேபால்திாி வாராய் ரங்கலῆமீ தயாᾭந்தேவ") == "போல்திரி வாராய் ரங்கலக்ஷ்மீ தயாஸிந்தவே"
+
 
 
 

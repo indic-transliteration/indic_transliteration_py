@@ -346,6 +346,43 @@ NIRMALA_TAMIL_GLYPH_MAP: Dict[str, str] = {
   "g3073": "ஸ்ரீ",
 }
 
+# Microsoft Arial Unicode MS Tamil shaped-ligature GIDs (0x1F8A..0x1FC6) that appear as
+# Greek Extended Unicode characters when PDF ToUnicode CMaps omit those CIDs.
+ARIAL_UNICODE_TAMIL_GLYPH_MAP: Dict[str, str] = {
+  "\u1f8a": "டி",
+  "\u1f8c": "டு",
+  "\u1f8d": "டூ",
+  "\u1f8e": "ணு",
+  "\u1f90": "து",
+  "\u1f91": "தூ",
+  "\u1f92": "நு",
+  "\u1f93": "நூ",
+  "\u1f94": "னு",
+  "\u1f95": "னூ",
+  "\u1f97": "பு",
+  "\u1f98": "பூ",
+  "\u1f99": "மு",
+  "\u1f9a": "மூ",
+  "\u1f9c": "யு",
+  "\u1f9d": "யூ",
+  "\u1f9e": "ரு",
+  "\u1f9f": "ரூ",
+  "\u1fa0": "று",
+  "\u1fa1": "றூ",
+  "\u1fa2": "லி",
+  "\u1fa4": "லு",
+  "\u1fa5": "லூ",
+  "\u1fa6": "ளு",
+  "\u1fa7": "ளூ",
+  "\u1fa8": "ழு",
+  "\u1faa": "வீ",
+  "\u1fab": "வு",
+  "\u1fac": "வூ",
+  "\u1fad": "ஸி",
+  "\u1fc6": "க்ஷ்",
+}
+_ARIAL_UNICODE_TAMIL_TRANS = str.maketrans(ARIAL_UNICODE_TAMIL_GLYPH_MAP)
+
 _RE_UNI_HEX = re.compile(r"uni([0-9A-Fa-f]{4})")
 
 
@@ -392,6 +429,16 @@ def reorder_tamil_visual(text: str) -> str:
   text = _RE_UNI_TAM_AU.sub(r"\1ௌ", text)
   text = _RE_UNI_TAM_PRE.sub(r"\2\1", text)
   return text
+
+
+def decode_arial_unicode_tamil(text: str) -> str:
+  """Decode ``ArialUnicodeMS`` PDF-extracted Tamil containing unmapped ``U+1F8A..U+1FC6``
+  ligature CIDs, visual ``ாி``/``ாீ`` (``ரி``/``ரீ``), and visual pre-base vowel signs."""
+  if not text:
+    return text
+  text = text.translate(_ARIAL_UNICODE_TAMIL_TRANS)
+  text = text.replace("\u0bbe\u0bbf", "ரி").replace("\u0bbe\u0bc0", "ரீ")
+  return reorder_tamil_visual(text)
 
 
 def decode_egrantamil(text: str, char_map: Optional[Dict[str, str]] = None) -> str:

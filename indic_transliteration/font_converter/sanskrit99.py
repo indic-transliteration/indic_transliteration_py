@@ -72,7 +72,7 @@ SANSKRIT99_CHAR_MAP: Dict[str, str] = {
   "\u00a1": _REPHA_ANUSVARA,  # 0xA1 repha + anusvāra (तीर्थं, सर्वं)
   "+": "्र",
   "(": "्य",
-  "\u2030": "्व",  # 0x89 subjoined -va (बुद्ध्वा)
+  "\u2030": "्",  # 0x89 subjoined halant under conjuncts (बुद्ध्वा = buÏ‰va)
   # Full & half consonants
   "k": "क",
   "K": "क्",
@@ -133,7 +133,7 @@ SANSKRIT99_CHAR_MAP: Dict[str, str] = {
   "}": "ज्ञ",
   # Conjunct ligatures
   "\u00a2": "ग्र",  # 0xA2
-  "\u00ab": "कृ",  # 0xAB
+  "\u00ab": "ृ",    # 0xAB alt r-matra under क (कृत = k«t, कृष्ण = k«:[)
   "\u00ac": "क्ल",  # 0xAC (¬¯ -> कॢ handled in _MULTI_SEQ)
   "\u00ae": "क्त्",  # 0xAE (त्यक्त्वा)
   "\u00b1": "क्त्र",  # 0xB1 (परिपक्त्रिम, वक्त्रं)

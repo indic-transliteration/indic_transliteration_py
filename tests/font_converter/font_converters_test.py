@@ -346,6 +346,7 @@ def test_sanskrit99_and_sanskrit98_converters():
   assert c99.convert("v¿Xvja»‚zsuxaklzatpÇ-") == "वज्रध्वजाङ्कुशसुधाकलशातपत्र-"
   assert c99.convert("TyaÔIRkraeit ivÊ;a< ùdy< tdett!.") == "त्यार्द्रीकरोति विदुषां हृदयं तदेतत्॥"
   assert c99.convert("tIw¡ sv¡") == "तीर्थं सर्वं"
+  assert c99.convert("k«t sk«t! k«:[ buÏ‰va") == "कृत सकृत् कृष्ण बुद्ध्वा"
   assert decode_sanskrit99("101", devanagari_digits=False) == "101"
 
   c98 = Sanskrit98Converter()

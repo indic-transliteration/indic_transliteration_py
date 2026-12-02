@@ -217,6 +217,7 @@ def test_walkman_chanakya_converter():
   assert conv.convert("iwQy u feysa rks dfy;ksa dk cuk yk lsgjkA¸") == "फूल न मिलें तो कलियों का बना ला सेहरा।”"
   assert conv.convert("dHkh&dHkh tc dksbZ fdlku ¶lk¡i&lk¡i¸ fpYykrk gqvk") == "कभी-कभी जब कोई किसान “साँप-साँप” चिल्लाता हुआ"
   assert conv.convert("ph”ksa ”k:j") == "चीज़ें ज़रूर"
+  assert conv.convert("lkÄõksikÄõ 'kÄïjkpk;Z okÄ~e;") == "साङ्गोपाङ्ग शङ्कराचार्य वाङ्मय"
   assert decode_walkman_chanakya("123", convert_digits=True) == "१२३"
   assert decode_walkman_chanakya("123", convert_digits=False) == "123"
 

@@ -109,3 +109,11 @@ def test_apply_roman_numerals():
 def test_dot_for_numeric_ids():
   devanagari_str = "हरि बोल १।३।५४ ६ ९को"
   assert sanscript.SCHEMES[sanscript.DEVANAGARI].dot_for_numeric_ids(devanagari_str) == "हरि बोल १.३.५४ ६ ९को"
+
+
+def test_inherent_vowel_of_target_scheme():
+  # All letters should be Cyrillic, including а.
+  assert sanscript.transliterate("कमल", sanscript.DEVANAGARI, "cyrillic") == "камала"
+  assert sanscript.transliterate("കമല", sanscript.MALAYALAM, "cyrillic") == "камала"
+  assert sanscript.transliterate("камала", "cyrillic", sanscript.DEVANAGARI) == "कमल"
+  assert sanscript.transliterate("कमल", sanscript.DEVANAGARI, sanscript.IAST) == "kamala"

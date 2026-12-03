@@ -216,6 +216,9 @@ def test_aps_dv_converter():
   assert conv.convert("lÙeòeäkee Yegòeäkee") == "त्यक्त्वा भुक्त्वा"
   assert conv.convert("efhele¸ved ovleheÝer GâOke&ieeÙe") == "पितॄन् दन्तपङ्क्ती ऊर्ध्वगाय"
   assert conv.convert("5 ² 5 · 25") == "5 × 5 = 25"
+  assert conv.convert("ie=þved peeGBâ heBâmes YegòeâesefpYeâleceMveeefle ceveekäedâ") == (
+    "गृह्णन् जाऊँ फँसे भुक्तोज्झितमश्नाति मनाक्"
+  )
   assert decode_aps_dv("123", convert_digits=True) == "१२३"
   assert decode_aps_dv("123", convert_digits=False) == "123"
 
@@ -240,6 +243,7 @@ def test_walkman_chanakya_converter():
   assert conv.convert("ijk'kjHkêð ijkÄï˜'k prq\"VÔ izLrkoksåhFk /qzok") == (
     "पराशरभट्ट पराङ्कुश चतुष्ट्य प्रस्तावोद्गीथ ध्रुवा"
   )
+  assert conv.convert("JkSr Ípkvksa ofÉltZd ¬ 'kkfUr") == "श्रौत ऋचाओं वह्निसर्जक ॐ शान्ति"
   assert decode_walkman_chanakya("123", convert_digits=True) == "१२३"
   assert decode_walkman_chanakya("123", convert_digits=False) == "123"
 

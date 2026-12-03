@@ -70,6 +70,8 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   (",", "ए"),
   ("½", "ऋ"),
   ("˝", "ऋ"),
+  ("Í", "ऋ"),
+  ("¬", "ॐ"),
   # Nukta forms
   ("d+", "क़"),
   ("[+", "ख़्"),
@@ -164,7 +166,6 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("K", "ज्ञ"),
   ("êð", "ट्ट"),
   ("ê", "ट्ट"),
-  ("Í", "ट्ट"),
   ("ë", "ट्ठ"),
   ("Î", "ट्ठ"),
   ("ð", "ठ्ठ"),
@@ -217,7 +218,7 @@ _REPLACEMENTS: tuple[tuple[str, str], ...] = (
   ("õ", "Zैं"),
   ("±", "Zं"),
   ("Æ", "र्" + _I_SENTINEL),
-  ("É", "र्" + _I_ANUSVARA),
+  ("É", "ह्न"),
   # Resolve half-consonant + aa-matra ('k') -> full consonant
   ("्k", ""),
   # Vowel signs & punctuation

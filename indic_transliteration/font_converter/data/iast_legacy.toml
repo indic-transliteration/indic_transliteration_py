@@ -94,6 +94,32 @@ indologist_font_families = ["minionindologist", "timesindologist", "garamondindo
 "s" = "ś"
 "S" = "Ś"
 
+[latex_macron_map]
+"a" = "ā"
+"A" = "Ā"
+"i" = "ī"
+"ı" = "ī"
+"I" = "Ī"
+"u" = "ū"
+"U" = "Ū"
+"e" = "ē"
+"o" = "ō"
+
+[latex_overdot_map]
+"m" = "ṃ"
+"M" = "Ṃ"
+"n" = "ṅ"
+"N" = "Ṅ"
+
+[latex_acute_map]
+"s" = "ś"
+"S" = "Ś"
+"a" = "á"
+"e" = "é"
+"i" = "í"
+"o" = "ó"
+"u" = "ú"
+
 [indologist_glyph_name_map]
 "Amacron" = "Ā"
 "Imacron" = "Ī"

@@ -6,6 +6,7 @@ Data tables live in ``indic_transliteration/font_converter/data/iast_legacy.toml
 from __future__ import annotations
 
 import re
+import unicodedata
 from typing import Dict, Tuple
 
 from indic_transliteration.font_converter import Converter
@@ -22,6 +23,9 @@ UNDERDOT_MAP: Dict[str, str] = dict(_DATA["underdot_map"])
 OVERPRINT_MACRON_MAP: Dict[str, str] = dict(_DATA["overprint_macron_map"])
 OVERPRINT_ACUTE_MAP: Dict[str, str] = dict(_DATA["overprint_acute_map"])
 INDOLOGIST_GLYPH_NAME_MAP: Dict[str, str] = dict(_DATA["indologist_glyph_name_map"])
+_LATEX_MACRON_MAP: Dict[str, str] = dict(_DATA["latex_macron_map"])
+_LATEX_OVERDOT_MAP: Dict[str, str] = dict(_DATA["latex_overdot_map"])
+_LATEX_ACUTE_MAP: Dict[str, str] = dict(_DATA["latex_acute_map"])
 
 
 def decode_indologist_glyph_name(glyph_name: str):
@@ -29,6 +33,26 @@ def decode_indologist_glyph_name(glyph_name: str):
   if not glyph_name:
     return None
   return INDOLOGIST_GLYPH_NAME_MAP.get(glyph_name)
+
+
+def decode_latex_iast(text: str) -> str:
+  """Fold LaTeX/dvips extracted IAST accent sequences (``¯a``, ``˙m``, ``´s``, ``r˚``, ``s.``) and Adobe Expert PUA digits/small-caps."""
+  if not text:
+    return ""
+  s = "".join(
+    chr(ord(c) - 0xF700) if (0xF730 <= ord(c) <= 0xF739 or 0xF761 <= ord(c) <= 0xF77A) else c
+    for c in text
+  )
+  s = re.sub(r"¯\s*([aAiIıuUeEoO])", lambda m: _LATEX_MACRON_MAP[m.group(1)], s)
+  s = re.sub(r"˙\s*([mMnN])", lambda m: _LATEX_OVERDOT_MAP[m.group(1)], s)
+  s = re.sub(r"´\s*([sSaAeEiIoOuU])", lambda m: _LATEX_ACUTE_MAP.get(m.group(1), m.group(0)), s)
+  s = re.sub(r"¨\s*([aAoOuUeEiI])", lambda m: unicodedata.normalize("NFC", m.group(1) + "\u0308"), s)
+  s = re.sub(r"˜\s*([nNaAoO])", lambda m: unicodedata.normalize("NFC", m.group(1) + "\u0303"), s)
+  s = re.sub(r"([rRlL])\s*˚", lambda m: UNDERDOT_MAP[m.group(1)], s)
+  s = re.sub(r"˚\s*([rRlL])", lambda m: UNDERDOT_MAP[m.group(1)], s)
+  s = re.sub(r"([sStTdDnNrRlLhHmM])\.\s*(?=[a-zA-Zāīūṛḷṅñṭḍṇśṣḥ])", lambda m: UNDERDOT_MAP[m.group(1)], s)
+  s = re.sub(r"\s+(?=[ṃṅ])", "", s)
+  return unicodedata.normalize("NFC", s)
 
 _BALARAM_TRANS = str.maketrans(BALARAM_CHAR_MAP)
 
@@ -93,5 +117,6 @@ __all__ = [
   "UNDERDOT_MAP",
   "decode_balaram_iast",
   "decode_indologist_glyph_name",
+  "decode_latex_iast",
   "decode_transindic_combining",
 ]

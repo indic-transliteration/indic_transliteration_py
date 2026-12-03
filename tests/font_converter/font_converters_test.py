@@ -467,6 +467,30 @@ def test_iast_legacy_gaudiya_and_shared_helpers():
   assert decode_deva_supplemental(" { ") == " द्ग "
 
 
+def test_velthuis_dvng_and_sd_tt_additions():
+  from indic_transliteration.font_converter.dv_tt import decode_sd_tt
+  from indic_transliteration.font_converter.velthuis_dvng import decode_velthuis_dvng_glyph_names
+
+  assert decode_sd_tt("p", full=False) == "श्च"
+  assert decode_sd_tt("q", full=False) == "ह्न"
+  assert decode_sd_tt("u", full=False) == "ह्व"
+  assert decode_sd_tt("Ø", full=False) == "ह्ण"
+  assert decode_sd_tt("¢", full=False) == "ङ्"
+
+  assert decode_velthuis_dvng_glyph_names([
+    "e", "ka", "aamatra", "da", "sha", "omatra", "avagraha", "halfdha", "ya", "aamatra", "ya", "visarga"
+  ]) == "एकादशोऽध्यायः"
+  assert decode_velthuis_dvng_glyph_names([
+    "imatra", "tr", "sa", "halfna", "halfdha", "ya", "ma", "ca", "repha", "ya", "ematra",
+    "da", "iimatra", "sha", "ma", "imatra", "halfga", "na", "ka", "aamatra", "ya", "rephaanusvara",
+    " ", "ca", " ", "sha", "imatra", "k_t", "ta.", "visarga", "danda"
+  ]) == "त्रिसन्ध्यमर्चयेदीशमग्निकार्यं च शक्तितः।"
+  assert decode_velthuis_dvng_glyph_names([
+    "ra", "aamatra", "ss_tt", "subr1", "imatra", "va", "bha", "rstroke", "ma", "nna"
+  ]) == "राष्ट्रविभ्रमण"
+
+
+
 
 
 

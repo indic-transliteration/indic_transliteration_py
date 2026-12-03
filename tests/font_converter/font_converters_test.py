@@ -442,6 +442,8 @@ def test_arial_unicode_devanagari_decoder():
   assert decode_arial_unicode_devanagari("तस्मा᭜प᳑ा᭜समभव᭞ᮩᳬा सवᲈ चन्ᮤाकᲆ िनᳶमतः") == "तस्मात्पद्मात्समभवद्ब्रह्मा सर्वं चन्द्रार्कौ निर्मितः"
   assert decode_arial_unicode_devanagari("कᳯठनि᳟Ქनः ᳣᭯णः यः कि᳟᭒ᰫयते श᭣दः") == "कठिनश्चिक्कनः श्लक्ष्णः यः कश्चिच्छ्रूयते शब्दः"
   assert decode_arial_unicode_devanagari("चण्डाय᳇ारपालाय सवᱷभ्योभगव\u1ccfारपालेभ्यो पᳯरमानािन") == "चण्डायद्वारपालाय सर्वेभ्योभगवद्द्वारपालेभ्यो परिमानानि"
+  assert decode_arial_unicode_devanagari("िविश᳥ा᳇ैतदशᭅनानुसारेण कनाᭅटकसं᭭कृत स᭥प᭜कुमाराचायᭅ बे᭑गलूᱧ") == "विशिष्टाद्वैतदर्शनानुसारेण कर्नाटकसंस्कृत सम्पत्कुमाराचार्य बेङ्गलूरु"
+  assert decode_arial_unicode_devanagari("शोधᮧब᭠ध आधुिनकिव᭄ािननां सᲳीवय᭜यिखल िन᳸द᭫येत राि᳦यसं᭭कृत") == "शोधप्रबन्ध आधुनिकविज्ञानिनां सञ्जीवयत्यखिल निर्दिश्येत राष्ट्रियसंस्कृत"
 
 
 def test_iast_legacy_gaudiya_and_shared_helpers():

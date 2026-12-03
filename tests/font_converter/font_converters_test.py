@@ -444,6 +444,30 @@ def test_arial_unicode_devanagari_decoder():
   assert decode_arial_unicode_devanagari("चण्डाय᳇ारपालाय सवᱷभ्योभगव\u1ccfारपालेभ्यो पᳯरमानािन") == "चण्डायद्वारपालाय सर्वेभ्योभगवद्द्वारपालेभ्यो परिमानानि"
 
 
+def test_iast_legacy_gaudiya_and_shared_helpers():
+  from indic_transliteration.font_converter._common import matches_font_family
+  from indic_transliteration.font_converter.dv_tt import decode_deva_supplemental
+  from indic_transliteration.font_converter.gaudiya import to_iast
+  from indic_transliteration.font_converter.iast_legacy import (
+    BALARAM_FONT_FAMILIES,
+    BalaramConverter,
+    TransIndicConverter,
+    decode_balaram_iast,
+    decode_transindic_combining,
+  )
+
+  assert matches_font_family("ABCDEF+Balaram-Bold", BALARAM_FONT_FAMILIES)
+  assert not matches_font_family("ABCDEF+Walkman-Chanakya-905", ("chanakya",), exclude=("walkman",))
+  assert decode_balaram_iast("Çré Kåñëa Viñëu") == "Śrī Kṛṣṇa Viṣṇu"
+  assert BalaramConverter().convert("Rämänuja") == "Rāmānuja"
+  assert to_iast("Çréla Kåñëa paëòita") == "Śrīla Kṛṣṇa paṇḍita"
+  assert decode_transindic_combining("Rāmānujan¤ Vedārthasan≈graha") == "Rāmānujaṇ Vedārthasaṅgraha"
+  assert TransIndicConverter().convert("Tiruvāymoḻi l˜") == "Tiruvāymoḻi ḻ"
+  assert decode_deva_supplemental("Uø") == "ङ्क्ष"
+  assert decode_deva_supplemental(" { ") == " द्ग "
+
+
+
 
 
 

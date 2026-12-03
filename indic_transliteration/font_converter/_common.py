@@ -58,6 +58,24 @@ _RE_REPH_WIDE = re.compile(rf"({DEV_CLUSTER}[ािीुूृॄॅेैो�
 _RE_REPH_WIDE_M = re.compile(rf"({DEV_CLUSTER}[ािीुूृॄॅेैोौंँः़्]*){SENTINEL_REPHA_ANUSVARA}")
 
 
+_RE_SUBSET_PREFIX = re.compile(r"^[A-Z]{6}\+")
+
+
+def matches_font_family(
+  font_name: str,
+  families: Sequence[str],
+  *,
+  exclude: Sequence[str] = (),
+) -> bool:
+  """Return True if ``font_name`` (ignoring any 6-letter PDF subset prefix) matches ``families``."""
+  if not font_name:
+    return False
+  low = _RE_SUBSET_PREFIX.sub("", font_name).lower()
+  if exclude and any(ex in low for ex in exclude):
+    return False
+  return any(tok in low for tok in families)
+
+
 def _resolve_sentinels(value):
   if isinstance(value, str):
     if "{" in value:

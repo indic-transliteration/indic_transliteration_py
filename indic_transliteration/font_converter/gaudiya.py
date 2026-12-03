@@ -1,102 +1,52 @@
+"""Gaudiya / Balaram legacy IAST text cleanup helper.
+
+Shares Balaram character and word-fix tables from
+``indic_transliteration/font_converter/data/iast_legacy.toml``.
+"""
+
+from __future__ import annotations
+
 import re
 import unicodedata
 
+from indic_transliteration.font_converter.iast_legacy import (
+  BALARAM_CHAR_MAP,
+  GAUDIYA_WORD_FIXES,
+)
 
-CHAR_MAP = str.maketrans({
-  # vowels
-  "Ä": "Ā", "ä": "ā",
-  "É": "Ī", "é": "ī",
-  "Ü": "Ū", "ü": "ū",
-  "Å": "Ṛ", "å": "ṛ",
+# Preserve historical Gaudiya char map (ñ/Ñ handled by regex_fixes below).
+CHAR_MAP = str.maketrans(
+  {k: v for k, v in BALARAM_CHAR_MAP.items() if k not in ("ñ", "Ñ", "ÿ")}
+)
+WORD_FIXES = GAUDIYA_WORD_FIXES
 
-  # consonants
-  "Ç": "Ś", "ç": "ś",
-  "Ö": "Ṭ", "ö": "ṭ",
-  "Ò": "Ḍ", "ò": "ḍ",
-  "Ë": "Ṇ", "ë": "ṇ",
-  "Ì": "Ṅ", "ì": "ṅ",
-  "Ï": "Ñ", "ï": "ñ",
-
-  # anusvāra / visarga
-  "À": "Ṃ", "à": "ṃ",
-  "Ù": "Ḥ", "ù": "ḥ",
-})
-
-
-WORD_FIXES = {
-  # extremely common words in Gaudiya texts
-  "Çré": "Śrī",
-  "Çréla": "Śrīla",
-  "Çrémad": "Śrīmad",
-  "Çrémän": "Śrīmān",
-
-  "Kåñëa": "Kṛṣṇa",
-  "kåñëa": "kṛṣṇa",
-
-  "Vaiñëava": "Vaiṣṇava",
-  "vaiñëava": "vaiṣṇava",
-
-  "Viñëu": "Viṣṇu",
-  "viñëu": "viṣṇu",
-
-  "Öhäkura": "Ṭhākura",
-  "öhäkura": "ṭhākura",
-
-  "Våndävana": "Vṛndāvana",
-  "Navadvépa": "Navadvīpa",
-
-  "Mahäprabhu": "Mahāprabhu",
-  "Jähnavä": "Jāhnavā",
-  "Gétä": "Gītā",
-
-  "gauraìga": "gaurāṅga",
-  "Gauraìga": "Gaurāṅga",
-
-  "saìkértana": "saṅkīrtana",
-  "Saìkértana": "Saṅkīrtana",
-
-  "paëòita": "paṇḍita",
-  "Paëòita": "Paṇḍita",
-
-  "maëòala": "maṇḍala",
-  "Maëòala": "Maṇḍala",
-
-  "daëòa": "daṇḍa",
-  "Daëòa": "Daṇḍa",
-}
+_REGEX_FIXES = (
+  (re.compile(r"kṛṣñ"), "kṛṣṇ"),
+  (re.compile(r"viṣñ"), "viṣṇ"),
+  (re.compile(r"vaiṣñ"), "vaiṣṇ"),
+  (re.compile(r"bhūñaṇa"), "bhūṣaṇa"),
+  (re.compile(r"ñ(?=[ṭyṇmv])"), "ṣ"),
+)
 
 
 def to_iast(text: str) -> str:
   # OCR cruft
-  text = text.replace("́", "")
-  text = text.replace("\\-", "-")
-  text = text.replace("\\[", "[")
-  text = text.replace("\\]", "]")
+  text = text.replace("́", "").replace("\\-", "-").replace("\\[", "[").replace("\\]", "]")
 
   # character-level conversion
   text = text.translate(CHAR_MAP)
 
   # word-level fixes
   for old, new in WORD_FIXES.items():
-    text = text.replace(old, new)
+    if old in text:
+      text = text.replace(old, new)
 
   # Sanskrit clusters often mangled after the basic conversion
-  regex_fixes = [
-    (r"kṛṣñ", "kṛṣṇ"),
-    (r"viṣñ", "viṣṇ"),
-    (r"vaiṣñ", "vaiṣṇ"),
-    ("bhūñaṇa", "bhūṣaṇa"),
-    (r"jñ", "jñ"),
-    (r"kṣ", "kṣ"),
-    (r"ñ(?=[ṭyṇmv])", "ṣ")
-  ]
-
-  for pat, repl in regex_fixes:
-    text = re.sub(pat, repl, text)
+  for pat, repl in _REGEX_FIXES:
+    text = pat.sub(repl, text)
 
   # normalize Unicode + whitespace
   text = unicodedata.normalize("NFC", text)
   text = re.sub(r"[ \t]+", " ", text)
   text = re.sub(r"\n{3,}", "\n\n", text)
-
   return text

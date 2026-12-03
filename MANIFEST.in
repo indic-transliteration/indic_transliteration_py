@@ -4,3 +4,4 @@ include indic_transliteration/language_code_to_script.json
 
 # Include the data files
 recursive-include indic_transliteration/sanscript/schemes/data *
+recursive-include indic_transliteration/font_converter/data *

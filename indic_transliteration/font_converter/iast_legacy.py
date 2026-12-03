@@ -15,11 +15,20 @@ _DATA = load_font_data("iast_legacy")
 
 BALARAM_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["balaram_font_families"])
 TRANSINDIC_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["transindic_font_families"])
+INDOLOGIST_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["indologist_font_families"])
 BALARAM_CHAR_MAP: Dict[str, str] = dict(_DATA["balaram_char_map"])
 GAUDIYA_WORD_FIXES: Dict[str, str] = dict(_DATA["gaudiya_word_fixes"])
 UNDERDOT_MAP: Dict[str, str] = dict(_DATA["underdot_map"])
 OVERPRINT_MACRON_MAP: Dict[str, str] = dict(_DATA["overprint_macron_map"])
 OVERPRINT_ACUTE_MAP: Dict[str, str] = dict(_DATA["overprint_acute_map"])
+INDOLOGIST_GLYPH_NAME_MAP: Dict[str, str] = dict(_DATA["indologist_glyph_name_map"])
+
+
+def decode_indologist_glyph_name(glyph_name: str):
+  """Map a ``MinionIndologist`` / ``TimesIndologist`` Type1 ``/Differences`` glyph name to Unicode IAST."""
+  if not glyph_name:
+    return None
+  return INDOLOGIST_GLYPH_NAME_MAP.get(glyph_name)
 
 _BALARAM_TRANS = str.maketrans(BALARAM_CHAR_MAP)
 
@@ -75,11 +84,14 @@ __all__ = [
   "BALARAM_FONT_FAMILIES",
   "BalaramConverter",
   "GAUDIYA_WORD_FIXES",
+  "INDOLOGIST_FONT_FAMILIES",
+  "INDOLOGIST_GLYPH_NAME_MAP",
   "OVERPRINT_ACUTE_MAP",
   "OVERPRINT_MACRON_MAP",
   "TRANSINDIC_FONT_FAMILIES",
   "TransIndicConverter",
   "UNDERDOT_MAP",
   "decode_balaram_iast",
+  "decode_indologist_glyph_name",
   "decode_transindic_combining",
 ]

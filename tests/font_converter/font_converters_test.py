@@ -467,6 +467,11 @@ def test_iast_legacy_gaudiya_and_shared_helpers():
   assert TransIndicConverter().convert("Tiruvāymoḻi l˜") == "Tiruvāymoḻi ḻ"
   assert decode_deva_supplemental("Uø") == "ङ्क्ष"
   assert decode_deva_supplemental(" { ") == " द्ग "
+  from indic_transliteration.font_converter.iast_legacy import decode_indologist_glyph_name
+  assert decode_indologist_glyph_name("Sacute") == "Ś"
+  assert decode_indologist_glyph_name("ndot") == "ṅ"
+  assert decode_indologist_glyph_name("aring") == "ā"
+  assert decode_indologist_glyph_name("sdotunder") == "ṣ"
 
 
 def test_velthuis_dvng_and_sd_tt_additions():

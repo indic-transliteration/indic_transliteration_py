@@ -2,6 +2,7 @@
 
 balaram_font_families = ["tamal", "balaram", "scagaelic", "scadaisy"]
 transindic_font_families = ["transindic"]
+indologist_font_families = ["minionindologist", "timesindologist", "garamondindologist", "indologist"]
 
 [balaram_char_map]
 "ä" = "ā"
@@ -92,3 +93,50 @@ transindic_font_families = ["transindic"]
 [overprint_acute_map]
 "s" = "ś"
 "S" = "Ś"
+
+[indologist_glyph_name_map]
+"Amacron" = "Ā"
+"Imacron" = "Ī"
+"Umacron" = "Ū"
+"Mdotunder" = "Ṃ"
+"Ndotunder" = "Ṇ"
+"Rdotunder" = "Ṛ"
+"Ddotunder" = "Ḍ"
+"Tdotunder" = "Ṭ"
+"Hdotunder" = "Ḥ"
+"Ldotunder" = "Ḷ"
+"Sacute" = "Ś"
+"Scaron" = "Š"
+"Sdotunder" = "Ṣ"
+"Ndot" = "Ṅ"
+"Udieresis" = "Ü"
+"aacute" = "á"
+"adieresis" = "ä"
+"agrave" = "à"
+"amacron" = "ā"
+"amacronacute" = "ā́"
+"aring" = "ā"
+"ddotunder" = "ḍ"
+"delta" = "δ"
+"eacute" = "é"
+"etilde" = "ẽ"
+"hdotunder" = "ḥ"
+"iacute" = "í"
+"imacron" = "ī"
+"imacronacute" = "ī́"
+"itilde" = "ĩ"
+"ldotunder" = "ḷ"
+"mdotunder" = "ṃ"
+"ndot" = "ṅ"
+"ndotunder" = "ṇ"
+"ntilde" = "ñ"
+"odieresis" = "ö"
+"rdotunder" = "ṛ"
+"sacute" = "ś"
+"scaron" = "š"
+"sdotunder" = "ṣ"
+"tdotunder" = "ṭ"
+"uacute" = "ú"
+"udieresis" = "ü"
+"umacron" = "ū"
+"umacronacute" = "ū́"

@@ -50,7 +50,11 @@ def decode_latex_iast(text: str) -> str:
   s = re.sub(r"˜\s*([nNaAoO])", lambda m: unicodedata.normalize("NFC", m.group(1) + "\u0303"), s)
   s = re.sub(r"([rRlL])\s*˚", lambda m: UNDERDOT_MAP[m.group(1)], s)
   s = re.sub(r"˚\s*([rRlL])", lambda m: UNDERDOT_MAP[m.group(1)], s)
-  s = re.sub(r"([sStTdDnNrRlLhHmM])\.\s*(?=[a-zA-Zāīūṛḷṅñṭḍṇśṣḥ])", lambda m: UNDERDOT_MAP[m.group(1)], s)
+  # Lowercase or uppercase-followed-by-lowercase underdot (avoids English initials like D.C., H.P., M.B.)
+  # Handle word-final h. / m. first so their trailing space is preserved cleanly.
+  s = re.sub(r"(?<=[aāiīuūeēoō])([hm])\.(?=\s|$|[,;:)\]’”\|∥])", lambda m: UNDERDOT_MAP[m.group(1)], s)
+  s = re.sub(r"([stdnrl])\.\s*(?=[a-zāīūṛḷṅñṭḍṇśṣḥ])", lambda m: UNDERDOT_MAP[m.group(1)], s)
+  s = re.sub(r"([STDNRLHM])\.(?=[a-zāīūṛḷṅñṭḍṇśṣḥ])", lambda m: UNDERDOT_MAP[m.group(1)], s)
   s = re.sub(r"\s+(?=[ṃṅ])", "", s)
   return unicodedata.normalize("NFC", s)
 

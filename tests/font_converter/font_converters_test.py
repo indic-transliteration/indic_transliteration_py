@@ -473,6 +473,7 @@ def test_iast_legacy_gaudiya_and_shared_helpers():
   assert decode_indologist_glyph_name("aring") == "ā"
   assert decode_indologist_glyph_name("sdotunder") == "ṣ"
   assert decode_latex_iast("M¯ım¯a ˙ms¯as¯utra .. Ks.etra") == "Mīmāṃsāsūtra 2.4.8 Kṣetra"
+  assert decode_latex_iast("SIRCAR, D.C. and SHASTRI, H.P. param. namah.") == "SIRCAR, D.C. and SHASTRI, H.P. paraṃ namaḥ"
 
 
 def test_velthuis_dvng_and_sd_tt_additions():

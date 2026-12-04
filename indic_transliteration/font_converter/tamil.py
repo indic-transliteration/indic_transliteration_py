@@ -23,12 +23,14 @@ _DATA = load_font_data("tamil")
 TAM_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["tam_font_families"])
 INAI_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["inai_font_families"])
 MYLAI_SRI_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["mylai_sri_font_families"])
+ADHAWIN_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["adhawin_font_families"])
 
 TAM_CHAR_MAP: Dict[str, str] = dict(_DATA["tam_char_map"])
 INAI_BASE_CHAR_MAP: Dict[str, str] = dict(_DATA["inai_base_char_map"])
 INAI_CID_CHAR_MAP: Dict[str, str] = {**INAI_BASE_CHAR_MAP, **_DATA["inai_cid_overrides"]}
 INAI_WINANSI_CHAR_MAP: Dict[str, str] = {**INAI_BASE_CHAR_MAP, **_DATA["inai_winansi_overrides"]}
 MYLAI_SRI_CHAR_MAP: Dict[str, str] = dict(_DATA["mylai_sri_char_map"])
+ADHAWIN_CHAR_MAP: Dict[str, str] = dict(_DATA["adhawin_char_map"])
 EGRANTAMIL_GLYPH_NAME_MAP: Dict[str, str] = dict(_DATA["egrantamil_glyph_name_map"])
 LATHA_GLYPH_NAME_MAP: Dict[str, str] = dict(_DATA["latha_glyph_name_map"])
 LATHA_PDF_LIGATURE_MAP: Dict[str, str] = dict(_DATA["latha_pdf_ligature_map"])
@@ -38,6 +40,8 @@ ARIAL_UNICODE_TAMIL_GLYPH_MAP: Dict[str, str] = dict(_DATA["arial_unicode_tamil_
 _TAM_TRANS = str.maketrans(TAM_CHAR_MAP)
 _INAI_CID_TRANS = str.maketrans(INAI_CID_CHAR_MAP)
 _INAI_WINANSI_TRANS = str.maketrans(INAI_WINANSI_CHAR_MAP)
+_MYLAI_SRI_TRANS = str.maketrans(MYLAI_SRI_CHAR_MAP)
+_ADHAWIN_TRANS = str.maketrans(ADHAWIN_CHAR_MAP)
 _LATHA_PDF_LIGATURE_TRANS = str.maketrans(LATHA_PDF_LIGATURE_MAP)
 _ARIAL_UNICODE_TAMIL_TRANS = str.maketrans(ARIAL_UNICODE_TAMIL_GLYPH_MAP)
 
@@ -176,14 +180,61 @@ def decode_inai_tamil(text: str, winansi_subset: bool = False, reorder: bool = T
   return reorder_inai_tamil_sentinels(mapped) if reorder else mapped
 
 
+_ADHAWIN_PREBASE_RULES = _build_tamil_prebase_rules(
+  SENTINEL_TAM_E,
+  SENTINEL_TAM_EE,
+  SENTINEL_TAM_AI,
+  au_mark=r"ள(?![\u0bbe-\u0bcd])",
+)
+_RE_COMB_DIAERESIS = re.compile(r"(.)\u0308")
+_RE_COMB_MACRON = re.compile(r"(.)\u0304")
+_RE_COMB_ACUTE = re.compile(r"(.)\u0301")
+_RE_COMB_CEDILLA = re.compile(r"(.)\u0327")
+
+
 def decode_mylai_sri_tamil(text: str) -> str:
-  """Decode ``Mylai-Sri`` legacy Tamil span fragments to Unicode Tamil."""
+  """Decode ``Mylai-Sri`` legacy 7-bit ASCII Tamil text to Unicode Tamil."""
   if not text:
     return text
-  out = text
-  for k, v in MYLAI_SRI_CHAR_MAP.items():
-    out = out.replace(k, v)
-  return out
+  # Visual ligatures: W\ -> நூ, and 'a' doubles for ர before pulli/i/ii (af/ai/aI)
+  text = text.replace("W\\", "W").replace("af", "rf").replace("ai", "ri").replace("aI", "rI")
+  s = text.translate(_MYLAI_SRI_TRANS)
+  s = s.replace("நூூ", "நூ").replace("ுூ", "ூ").replace("வயு", "வு")
+  s = _apply_rules(s, _ADHAWIN_PREBASE_RULES)
+  return (
+    s.replace(SENTINEL_TAM_E, "ெ")
+    .replace(SENTINEL_TAM_EE, "ே")
+    .replace(SENTINEL_TAM_AI, "ை")
+  )
+
+
+def decode_adhawin_tamil(text: str) -> str:
+  """Decode ``Adhawin-Tamil-Regular`` legacy Tamil text to Unicode Tamil.
+
+  Reverses MuPDF ``rawdict`` diacritic folding where spacing ``¨`` (0xA8 = ந),
+  ``¯`` (0xAF = ழ), ``´`` (0xB4 = ஷ), and ``¸`` (0xB8 = ஸ்ரீ) attach onto the
+  following character as Unicode combining marks.
+  """
+  if not text:
+    return text
+  text = _RE_COMB_DIAERESIS.sub("\u00a8\\1", text)
+  text = _RE_COMB_MACRON.sub("\u00af\\1", text)
+  text = _RE_COMB_ACUTE.sub("\u00b4\\1", text)
+  text = _RE_COMB_CEDILLA.sub("\u00b8\\1", text)
+  text = (
+    text.replace("\u0308", "\u00a8")
+    .replace("\u0304", "\u00af")
+    .replace("\u0301", "\u00b4")
+    .replace("\u0327", "\u00b8")
+  )
+  s = text.translate(_ADHAWIN_TRANS)
+  s = s.replace("ுூ", "ூ").replace("வவூ", "வூ")
+  s = _apply_rules(s, _ADHAWIN_PREBASE_RULES)
+  return (
+    s.replace(SENTINEL_TAM_E, "ெ")
+    .replace(SENTINEL_TAM_EE, "ே")
+    .replace(SENTINEL_TAM_AI, "ை")
+  )
 
 
 def decode_inai_tamil_runs(runs: Sequence[Tuple[str, bool]]) -> str:
@@ -222,3 +273,17 @@ class EGrantamilConverter(Converter):
 
   def convert(self, text: str) -> str:
     return decode_egrantamil(text, self.char_map)
+
+
+class MylaiSriConverter(Converter):
+  """Converter for ``Mylai-Sri`` legacy 7-bit ASCII Tamil font encoding."""
+
+  def convert(self, text: str) -> str:
+    return decode_mylai_sri_tamil(text)
+
+
+class AdhawinTamilConverter(Converter):
+  """Converter for ``Adhawin-Tamil-Regular`` legacy Tamil font encoding."""
+
+  def convert(self, text: str) -> str:
+    return decode_adhawin_tamil(text)

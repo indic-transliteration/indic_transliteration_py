@@ -1,5 +1,5 @@
 # Omkarananda Ashram Sanskrit 99 / Sanskrit 98 Devanagari font tables
-sanskrit99_font_families = ["sanskrit99", "sanskrit 99", "xdvng"]
+sanskrit99_font_families = ["sanskrit99", "sanskrit 99", "sanskritnew", "xdvng"]
 sanskrit98_font_families = ["sanskrit98", "sanskrit 98"]
 multi_seq = [
   ["Aae", "ओ"],

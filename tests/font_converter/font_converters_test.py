@@ -474,6 +474,8 @@ def test_iast_legacy_gaudiya_and_shared_helpers():
   assert decode_indologist_glyph_name("sdotunder") == "ṣ"
   assert decode_latex_iast("M¯ım¯a ˙ms¯as¯utra .. Ks.etra") == "Mīmāṃsāsūtra 2.4.8 Kṣetra"
   assert decode_latex_iast("SIRCAR, D.C. and SHASTRI, H.P. param. namah.") == "SIRCAR, D.C. and SHASTRI, H.P. paraṃ namaḥ"
+  from indic_transliteration.font_converter.iast_legacy import decode_urwpalladioskt
+  assert decode_urwpalladioskt("±×U 36,000 PA×I TIRUV°YMOîI NAMM°îV°R ŒrÁvaiÈõava") == "ĪḌU 36,000 PAḌI TIRUVĀYMOḺI NAMMĀḺVĀR Śrīvaiṣṇava"
 
 
 def test_velthuis_dvng_and_sd_tt_additions():
@@ -497,6 +499,36 @@ def test_velthuis_dvng_and_sd_tt_additions():
   assert decode_velthuis_dvng_glyph_names([
     "ra", "aamatra", "ss_tt", "subr1", "imatra", "va", "bha", "rstroke", "ma", "nna"
   ]) == "राष्ट्रविभ्रमण"
+
+
+def test_adhawin_mylai_sri_shusha_and_sanskritnew():
+  from indic_transliteration.font_converter.sanskrit99 import SANSKRIT99_FONT_FAMILIES, decode_sanskrit99
+  from indic_transliteration.font_converter.shusha import ShushaConverter, decode_shusha
+  from indic_transliteration.font_converter.tamil import (
+    AdhawinTamilConverter,
+    MylaiSriConverter,
+    decode_adhawin_tamil,
+    decode_mylai_sri_tamil,
+  )
+  from indic_transliteration.font_converter._common import matches_font_family
+
+  assert matches_font_family("BNILED+SanskritNew4", SANSKRIT99_FONT_FAMILIES)
+  assert decode_sanskrit99("krIz pZyem prZzt< sma>") == "करीश पश्येम परश्शतं समाः"
+
+  assert decode_adhawin_tamil("õ¨Û§Ôì½èÅ ©Óìª²Ý* ö£²Ý õ¾ªë®ìÙ ù\xadÜ\xadßªÛ*") == "இந்திரனோடு பிரமன்* ஈசன் இமையவர் எல்லாம்*"
+  assert decode_adhawin_tamil("£¨Û§Ôì²Ý ªß°Ó¾¡ ½£ÌªÛ* £§ÔììÙ¡°Ü ¼®°Ü°¾± ¨Ô²ÝçëÛ*") == "சந்திரன் மாளிகை சேரும்* சதிரர்கள் வெள்ளறை நின்றாய்*"
+  # Reversing MuPDF rawdict diacritic folding (¨ -> \u0308, ¯ -> \u0304):
+  assert AdhawinTamilConverter().convert("ó¡\u0304½²!") == "அழகனே!"
+  assert decode_adhawin_tamil("õÛ\u0308§Ôì½èÅ") == "இந்திரனோடு"
+
+  assert decode_mylai_sri_tamil("!mEt rama{jay nm@") == "ஸ்ரீமதே ராமாநுஜாய நம:"
+  assert MylaiSriConverter().convert("tiRpfpa]azfvarf tiRvFkEq cr]mf") == "திருப்பாணாழ்வார் திருவடிகளே சரணம்"
+  assert decode_mylai_sri_tamil("SfElxymk ckfrvaftfti `sfEtakatfvai") == "ஶ்லேஷயமக சக்ரவர்த்தி அஸ்தோகாத்வரி"
+
+  assert decode_shusha("EaI: SlaoYayamakcaËvait- AstaokaQvair Aa~oyakulaitlak") == "श्रीः श्लेषयमकचक्रवर्ति अस्तोकाध्वरि आत्रेयकुलतिलक"
+  assert ShushaConverter().convert("EaIrGaunaaqadIixatsya kumaaroNa EaIvao=\\kTaQvairNaa ivaricatM") == "श्रीरघुनाथदीक्षितस्य कुमारेण श्रीवेङ्कटाध्वरिणा विरचितं"
+  assert decode_shusha("p`pVo bauQaamaaodao%padxamainagamacaUDagauÉkqaa¹") == "प्रपद्ये बुधामोदोत्पादक्षमनिगमचूडागुरुकथा-"
+
 
 
 

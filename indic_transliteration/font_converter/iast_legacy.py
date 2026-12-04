@@ -17,7 +17,10 @@ _DATA = load_font_data("iast_legacy")
 BALARAM_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["balaram_font_families"])
 TRANSINDIC_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["transindic_font_families"])
 INDOLOGIST_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["indologist_font_families"])
+URWPALLADIOSKT_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["urwpalladioskt_font_families"])
 BALARAM_CHAR_MAP: Dict[str, str] = dict(_DATA["balaram_char_map"])
+URWPALLADIOSKT_CHAR_MAP: Dict[str, str] = dict(_DATA["urwpalladioskt_char_map"])
+_URWPALLADIOSKT_TRANS = str.maketrans(URWPALLADIOSKT_CHAR_MAP)
 GAUDIYA_WORD_FIXES: Dict[str, str] = dict(_DATA["gaudiya_word_fixes"])
 UNDERDOT_MAP: Dict[str, str] = dict(_DATA["underdot_map"])
 OVERPRINT_MACRON_MAP: Dict[str, str] = dict(_DATA["overprint_macron_map"])
@@ -33,6 +36,13 @@ def decode_indologist_glyph_name(glyph_name: str):
   if not glyph_name:
     return None
   return INDOLOGIST_GLYPH_NAME_MAP.get(glyph_name)
+
+
+def decode_urwpalladioskt(text: str) -> str:
+  """Convert ``URWPalladioSKT`` legacy IAST + Tamil transliteration text to Unicode."""
+  if not text:
+    return ""
+  return text.translate(_URWPALLADIOSKT_TRANS)
 
 
 def decode_latex_iast(text: str) -> str:
@@ -119,8 +129,11 @@ __all__ = [
   "TRANSINDIC_FONT_FAMILIES",
   "TransIndicConverter",
   "UNDERDOT_MAP",
+  "URWPALLADIOSKT_CHAR_MAP",
+  "URWPALLADIOSKT_FONT_FAMILIES",
   "decode_balaram_iast",
   "decode_indologist_glyph_name",
   "decode_latex_iast",
   "decode_transindic_combining",
+  "decode_urwpalladioskt",
 ]

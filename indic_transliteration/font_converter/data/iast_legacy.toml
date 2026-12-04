@@ -3,6 +3,7 @@
 balaram_font_families = ["tamal", "balaram", "scagaelic", "scadaisy"]
 transindic_font_families = ["transindic"]
 indologist_font_families = ["minionindologist", "timesindologist", "garamondindologist", "indologist"]
+urwpalladioskt_font_families = ["urwpalladioskt"]
 
 [balaram_char_map]
 "ä" = "ā"
@@ -166,3 +167,37 @@ indologist_font_families = ["minionindologist", "timesindologist", "garamondindo
 "udieresis" = "ü"
 "umacron" = "ū"
 "umacronacute" = "ū́"
+
+[urwpalladioskt_char_map]
+"°" = "Ā"
+"±" = "Ī"
+"²" = "Ū"
+"À" = "ā"
+"Á" = "ī"
+"í" = "ī"
+"Â" = "ū"
+"Ã" = "ṛ"
+"ã" = "Ṛ"
+"¼" = "ē"
+"½" = "ō"
+"Œ" = "Ś"
+"œ" = "ś"
+"Ø" = "Ṣ"
+"È" = "ṣ"
+"Õ" = "Ṇ"
+"õ" = "ṇ"
+"ô" = "ṅ"
+"ð" = "ñ"
+"Ð" = "Ñ"
+"×" = "Ḍ"
+"Ç" = "ṭ"
+"ç" = "ḍ"
+"Ò" = "ḷ"
+"â" = "Ḷ"
+"Þ" = "ḻ"
+"î" = "Ḻ"
+"¸" = "ṉ"
+"º" = "ṟ"
+"Í" = "ḥ"
+"É" = "ṃ"
+"¬" = "ḵ"

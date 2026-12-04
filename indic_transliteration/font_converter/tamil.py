@@ -24,6 +24,10 @@ TAM_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["tam_font_families"])
 INAI_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["inai_font_families"])
 MYLAI_SRI_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["mylai_sri_font_families"])
 ADHAWIN_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["adhawin_font_families"])
+TM_TT_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["tm_tt_font_families"])
+BAMINI_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["bamini_font_families"])
+VANAVIL_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["vanavil_font_families"])
+SUNTOMMY_FONT_FAMILIES: Tuple[str, ...] = tuple(_DATA["suntommy_font_families"])
 
 TAM_CHAR_MAP: Dict[str, str] = dict(_DATA["tam_char_map"])
 INAI_BASE_CHAR_MAP: Dict[str, str] = dict(_DATA["inai_base_char_map"])
@@ -31,6 +35,10 @@ INAI_CID_CHAR_MAP: Dict[str, str] = {**INAI_BASE_CHAR_MAP, **_DATA["inai_cid_ove
 INAI_WINANSI_CHAR_MAP: Dict[str, str] = {**INAI_BASE_CHAR_MAP, **_DATA["inai_winansi_overrides"]}
 MYLAI_SRI_CHAR_MAP: Dict[str, str] = dict(_DATA["mylai_sri_char_map"])
 ADHAWIN_CHAR_MAP: Dict[str, str] = dict(_DATA["adhawin_char_map"])
+TM_TT_CHAR_MAP: Dict[str, str] = dict(_DATA["tm_tt_char_map"])
+BAMINI_CHAR_MAP: Dict[str, str] = dict(_DATA["bamini_char_map"])
+VANAVIL_CHAR_MAP: Dict[str, str] = dict(_DATA["vanavil_char_map"])
+SUNTOMMY_CHAR_MAP: Dict[str, str] = dict(_DATA["suntommy_char_map"])
 EGRANTAMIL_GLYPH_NAME_MAP: Dict[str, str] = dict(_DATA["egrantamil_glyph_name_map"])
 LATHA_GLYPH_NAME_MAP: Dict[str, str] = dict(_DATA["latha_glyph_name_map"])
 LATHA_PDF_LIGATURE_MAP: Dict[str, str] = dict(_DATA["latha_pdf_ligature_map"])
@@ -42,6 +50,11 @@ _INAI_CID_TRANS = str.maketrans(INAI_CID_CHAR_MAP)
 _INAI_WINANSI_TRANS = str.maketrans(INAI_WINANSI_CHAR_MAP)
 _MYLAI_SRI_TRANS = str.maketrans(MYLAI_SRI_CHAR_MAP)
 _ADHAWIN_TRANS = str.maketrans(ADHAWIN_CHAR_MAP)
+_TM_TT_TRANS = str.maketrans(TM_TT_CHAR_MAP)
+_BAMINI_STD_TRANS = str.maketrans({**BAMINI_CHAR_MAP, "b": "டி", "n": SENTINEL_TAM_E, "N": SENTINEL_TAM_EE})
+_BAMINI_DIVYA_TRANS = str.maketrans({**BAMINI_CHAR_MAP, "b": SENTINEL_TAM_E, "n": SENTINEL_TAM_EE, "N": SENTINEL_TAM_EE})
+_VANAVIL_TRANS = str.maketrans(VANAVIL_CHAR_MAP)
+_SUNTOMMY_TRANS = str.maketrans(SUNTOMMY_CHAR_MAP)
 _LATHA_PDF_LIGATURE_TRANS = str.maketrans(LATHA_PDF_LIGATURE_MAP)
 _ARIAL_UNICODE_TAMIL_TRANS = str.maketrans(ARIAL_UNICODE_TAMIL_GLYPH_MAP)
 
@@ -282,8 +295,123 @@ class MylaiSriConverter(Converter):
     return decode_mylai_sri_tamil(text)
 
 
+def decode_tscii_tamil(text: str) -> str:
+  """Alias for :func:`decode_tam_tamil` (TSCII 1.7 / TAM legacy Tamil encoding)."""
+  return decode_tam_tamil(text)
+
+
+def decode_tm_tt_tamil(text: str) -> str:
+  """Decode C-DAC ISM ``TM-TT*`` (e.g. ``TM-TTValluvar``) legacy Tamil text to Unicode Tamil.
+
+  Reverses MuPDF ``rawdict`` diacritic folding on spacing ``¨`` (0xA8 = நி),
+  ``¯`` (0xAF = ழி), ``´`` (0xB4 = ஷி), and ``¸`` (0xB8 = கீ).
+  """
+  if not text:
+    return text
+  text = _RE_COMB_DIAERESIS.sub("\u00a8\\1", text)
+  text = _RE_COMB_MACRON.sub("\u00af\\1", text)
+  text = _RE_COMB_ACUTE.sub("\u00b4\\1", text)
+  text = _RE_COMB_CEDILLA.sub("\u00b8\\1", text)
+  text = (
+    text.replace("\u0308", "\u00a8")
+    .replace("\u0304", "\u00af")
+    .replace("\u0301", "\u00b4")
+    .replace("\u0327", "\u00b8")
+  )
+  s = _apply_rules(text.translate(_TM_TT_TRANS), _ADHAWIN_PREBASE_RULES)
+  return (
+    s.replace(SENTINEL_TAM_E, "ெ")
+    .replace(SENTINEL_TAM_EE, "ே")
+    .replace(SENTINEL_TAM_AI, "ை")
+  )
+
+
+def decode_bamini_tamil(text: str, *, divya_variant: bool = False) -> str:
+  """Decode ``Bamini`` (including ``divya`` / ``Akarathi`` / ``SVK-*``) legacy Tamil text to Unicode Tamil."""
+  if not text:
+    return text
+  for src, dst in (
+    ("xs", "ஔ"),
+    ("h;", "ர்"),
+    ("sp", "ளி"),
+    ("sP", "ளீ"),
+    ("hp", "ரி"),
+    ("hP", "ரீ"),
+  ):
+    text = text.replace(src, dst)
+  trans = _BAMINI_DIVYA_TRANS if divya_variant else _BAMINI_STD_TRANS
+  s = _apply_rules(text.translate(trans), _ADHAWIN_PREBASE_RULES)
+  return (
+    s.replace(SENTINEL_TAM_E, "ெ")
+    .replace(SENTINEL_TAM_EE, "ே")
+    .replace(SENTINEL_TAM_AI, "ை")
+  )
+
+
+def decode_vanavil_tamil(text: str) -> str:
+  """Decode ``Vanavil-Avvaiyar`` / Shree-Lipi ``LT-TM-*`` legacy Tamil text to Unicode Tamil."""
+  if not text:
+    return text
+  text = text.replace("xs", "ஔ")
+  s = _apply_rules(text.translate(_VANAVIL_TRANS), _ADHAWIN_PREBASE_RULES)
+  return (
+    s.replace(SENTINEL_TAM_E, "ெ")
+    .replace(SENTINEL_TAM_EE, "ே")
+    .replace(SENTINEL_TAM_AI, "ை")
+  )
+
+
+def decode_suntommy_tamil(text: str) -> str:
+  """Decode ``SunTommy`` / ``STMZH`` / ``TAB``-family legacy Tamil text to Unicode Tamil."""
+  if not text:
+    return text
+  # In SunTommy/STMZH, visual 'àø' represents Grantha 'ஹ' while standalone 'à' is 'உ'.
+  text = text.replace("àø", "ஹ")
+  s = _apply_rules(text.translate(_SUNTOMMY_TRANS), _ADHAWIN_PREBASE_RULES)
+  return (
+    s.replace(SENTINEL_TAM_E, "ெ")
+    .replace(SENTINEL_TAM_EE, "ே")
+    .replace(SENTINEL_TAM_AI, "ை")
+  )
+
+
 class AdhawinTamilConverter(Converter):
   """Converter for ``Adhawin-Tamil-Regular`` legacy Tamil font encoding."""
 
   def convert(self, text: str) -> str:
     return decode_adhawin_tamil(text)
+
+
+class TsciiConverter(TamConverter):
+  """Converter for TSCII 1.7 / TAM legacy Tamil font encoding."""
+
+
+class TmTtTamilConverter(Converter):
+  """Converter for C-DAC ISM ``TM-TT*`` (e.g. ``TM-TTValluvar``) legacy Tamil font encoding."""
+
+  def convert(self, text: str) -> str:
+    return decode_tm_tt_tamil(text)
+
+
+class BaminiTamilConverter(Converter):
+  """Converter for ``Bamini`` (and ``divya`` variant) legacy Tamil font encoding."""
+
+  def __init__(self, divya_variant: bool = False):
+    self.divya_variant = divya_variant
+
+  def convert(self, text: str) -> str:
+    return decode_bamini_tamil(text, divya_variant=self.divya_variant)
+
+
+class VanavilTamilConverter(Converter):
+  """Converter for ``Vanavil-Avvaiyar`` / ``LT-TM-*`` legacy Tamil font encoding."""
+
+  def convert(self, text: str) -> str:
+    return decode_vanavil_tamil(text)
+
+
+class SunTommyTamilConverter(Converter):
+  """Converter for ``SunTommy`` / ``STMZH`` / ``TAB``-family legacy Tamil font encoding."""
+
+  def convert(self, text: str) -> str:
+    return decode_suntommy_tamil(text)

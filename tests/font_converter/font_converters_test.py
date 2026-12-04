@@ -530,6 +530,64 @@ def test_adhawin_mylai_sri_shusha_and_sanskritnew():
   assert decode_shusha("p`pVo bauQaamaaodao%padxamainagamacaUDagauÉkqaa¹") == "प्रपद्ये बुधामोदोत्पादक्षमनिगमचूडागुरुकथा-"
 
 
+def test_tm_tt_bamini_vanavil_suntommy_and_tscii_tamil():
+  from indic_transliteration.font_converter._common import matches_font_family
+  from indic_transliteration.font_converter.tamil import (
+    BAMINI_FONT_FAMILIES,
+    SUNTOMMY_FONT_FAMILIES,
+    TAM_FONT_FAMILIES,
+    TM_TT_FONT_FAMILIES,
+    VANAVIL_FONT_FAMILIES,
+    BaminiTamilConverter,
+    SunTommyTamilConverter,
+    TmTtTamilConverter,
+    TsciiConverter,
+    VanavilTamilConverter,
+    decode_bamini_tamil,
+    decode_suntommy_tamil,
+    decode_tm_tt_tamil,
+    decode_tscii_tamil,
+    decode_vanavil_tamil,
+  )
+
+  # C-DAC ISM TM-TTValluvar
+  assert matches_font_family("ABCDEF+TM-TTValluvarNormal", TM_TT_FONT_FAMILIES)
+  assert decode_tm_tt_tamil("c B[YkRô¬u") == "ஸ்ரீ ஆளவந்தாரின்"
+  assert TmTtTamilConverter().convert("EVokRY]ô] VØû]j Õû\\Y²u §ÚY¥Lû[") == "உயர்ந்தவனான யமுனைத் துறைவனின் திருவடிகளை"
+  assert decode_tm_tt_tamil("û\u0308\\kRYú[") == "நிறைந்தவளே"
+
+  # Bamini (standard + divya variant)
+  assert matches_font_family("Akarathi-Plain", BAMINI_FONT_FAMILIES)
+  assert matches_font_family("divya", BAMINI_FONT_FAMILIES)
+  assert BaminiTamilConverter().convert("fy;g ]_j;uk; MFk;.") == "கல்ப ஸூத்ரம் ஆகும்."
+  assert decode_bamini_tamil("r;Ujp ];k;Ujph; kikth[;Qh:") == "ச்ருதி ஸ்ம்ருதிர் மமைவாஜ்ஞா:"
+  assert decode_bamini_tamil("bghUslf;fk;", divya_variant=True) == "பொருளடக்கம்"
+  assert BaminiTamilConverter(divya_variant=True).convert("27. ntjk; - g;uhA;kz ghfk;") == "27. வேதம் - ப்ராஹ்மண பாகம்"
+
+  # Vanavil-Avvaiyar / Shree-Lipi LT-TM
+  assert matches_font_family("LT-TM-Semparuthi", VANAVIL_FONT_FAMILIES)
+  assert matches_font_family("LT-TM-Nakkeran", VANAVIL_FONT_FAMILIES)
+  assert decode_vanavil_tamil("$kJgant kAhÉ¤th‹ Éšÿ® elhö®") == "ஸ்ரீமதுபயவே மஹாவித்வான் வில்லூர் நடாதூர்"
+  assert VanavilTamilConverter().convert("$Ãâ ÞthÄ mUË¢ brŒj") == "ஸ்ரீநிதி ஸ்வாமி அருளிச் செய்த"
+  assert decode_vanavil_tamil("fUzhfuhrh®aDila És¡fîiuíl‹") == "கருணாகராசார்யனுடைய விளக்கவுரையுடன்"
+  assert decode_vanavil_tamil("âu£o¡ bfh©oU¡»‹nw‹.") == "திரட்டிக் கொண்டிருக்கின்றேன்."
+  assert decode_vanavil_tamil("Jâüiy KjÈš ÉtÇ¡»nw‹.") == "துதிநூலை முதலில் விவரிக்கிறேன்."
+
+  # SunTommy / STMZH / TAB
+  assert matches_font_family("SunTommy", SUNTOMMY_FONT_FAMILIES)
+  assert matches_font_family("STMZH-Normal", SUNTOMMY_FONT_FAMILIES)
+  assert decode_suntommy_tamil("ðô¡èÀ‹ âOò ðKè£óƒèÀ‹") == "பலன்களும் எளிய பரிகாரங்களும்"
+  assert SunTommyTamilConverter().convert("èEˆ¶ ðô¡õöƒAòõ˜") == "கணித்து பலன்வழங்கியவர்"
+  assert decode_suntommy_tamil("Ývî£ù «ü£Fû Mˆ¶õ£¡") == "ஆஸ்தான ஜோதிஷ வித்துவான்"
+  assert decode_suntommy_tamil("ÿàøò‚gõ˜") == "ஸ்ரீஹயக்ரீவர்"
+
+  # TSCII 1.7 alias
+  assert matches_font_family("TSCMylai", TAM_FONT_FAMILIES)
+  assert decode_tscii_tamil("Å¢§Ã¡¾¢»¡ÉòÐìÌõ") == "விரோதிஞானத்துக்கும்"
+  assert TsciiConverter().convert("ôÃ¡÷ò¾¨ÉìÌõ, ÀÃÁ À¡¸Å¾") == "ப்ரார்த்தனைக்கும், பரம பாகவத"
+
+
+
 
 
 

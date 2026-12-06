@@ -503,6 +503,10 @@ suntommy_font_families = ["suntommy", "stmzh", "tab-", "tab_", "kalaham"]
 "g3073" = "ஸ்ரீ"
 
 [arial_unicode_tamil_glyph_map]
+"\u1f81" = "கு"
+"\u1f82" = "கூ"
+"\u1f86" = "சு"
+"\u1f87" = "சூ"
 "\u1f8a" = "டி"
 "\u1f8c" = "டு"
 "\u1f8d" = "டூ"
@@ -534,6 +538,8 @@ suntommy_font_families = ["suntommy", "stmzh", "tab-", "tab_", "kalaham"]
 "\u1fab" = "வு"
 "\u1fac" = "வூ"
 "\u1fad" = "ஸி"
+"\u1faf" = "ஸ்ரீ"
+"\u1fc3" = "ஷ்"
 "\u1fc6" = "க்ஷ்"
 
 [tm_tt_char_map]

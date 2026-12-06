@@ -428,6 +428,7 @@ def test_arial_unicode_tamil_decoder():
   assert decode_arial_unicode_tamil("ஒᾞகவி கற்கிᾔம் ஞானᾙம் ᾪᾌம் உதவிᾌேம.") == "ஒருகவி கற்கினும் ஞானமும் வீடும் உதவிடுமே."
   assert decode_arial_unicode_tamil("ேபால்திாி வாராய் ரங்கலῆமீ தயாᾭந்தேவ") == "போல்திரி வாராய் ரங்கலக்ஷ்மீ தயாஸிந்தவே"
   assert decode_arial_unicode_tamil("பூᾏலை") == "பூணூலை"
+  assert decode_arial_unicode_tamil("இலங்ᾁம் மாயக்ᾂத்தன் ᾆடெராளியால் ᾇᾊய ᾯேவங்கட சிῃய:") == "இலங்கும் மாயக்கூத்தன் சுடரொளியால் சூடிய ஸ்ரீவேங்கட சிஷ்ய:"
   assert decode_latha_pdf_tamil("சிறப்© பாயிரம்") == "சிறப்பு பாயிரம்"
   assert decode_latha_pdf_tamil("எம்ெப¯மானார் ¢தி ¥ல் «தல் ¬ன்றாம் ெசய்\xadள்") == "எம்பெருமானார் துதி நூல் முதல் மூன்றாம் செய்யுள்"
 

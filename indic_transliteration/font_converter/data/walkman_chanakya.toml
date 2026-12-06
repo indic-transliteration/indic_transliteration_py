@@ -1,5 +1,5 @@
 # Walkman-Chanakya-901/905 Devanagari font tables
-font_families = ["walkman-chanakya", "walkmanchanakya", "walkman_chanakya"]
+font_families = ["walkman-chanakya", "walkmanchanakya", "walkman_chanakya", "w-c-905", "wc905"]
 replacements = [
   ["aa", "a"],
   ["ZZ", "Z"],
@@ -82,6 +82,7 @@ replacements = [
   ["M", "ड"],
   ["<", "ढ"],
   [".", "ण्"],
+  ["rQ", "क्त"],
   ["r", "त"],
   ["R", "त्"],
   ["F", "थ्"],
@@ -98,6 +99,9 @@ replacements = [
   ["I", "प्"],
   ["c", "ब"],
   ["C", "ब्"],
+  ["×Ó", "ञ्च"],
+  ["ÜÓ", "श्च"],
+  ["ÜÒ", "श्व"],
   ["Ò", "भ"],
   ["H", "भ्"],
   ["e", "म"],

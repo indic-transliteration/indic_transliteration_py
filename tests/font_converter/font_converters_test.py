@@ -447,6 +447,19 @@ def test_arial_unicode_devanagari_decoder():
   assert decode_arial_unicode_devanagari("शोधᮧब᭠ध आधुिनकिव᭄ािननां सᲳीवय᭜यिखल िन᳸द᭫येत राि᳦यसं᭭कृत") == "शोधप्रबन्ध आधुनिकविज्ञानिनां सञ्जीवयत्यखिल निर्दिश्येत राष्ट्रियसंस्कृत"
 
 
+def test_walkman_and_krutidev_aliases_and_ligatures():
+  from indic_transliteration.font_converter.krutidev2unicode import KRUTIDEV_FONT_FAMILIES, kru2uni
+  from indic_transliteration.font_converter.walkman_chanakya import (
+    WALKMAN_CHANAKYA_FONT_FAMILIES,
+    decode_walkman_chanakya,
+  )
+
+  assert "devlys" in KRUTIDEV_FONT_FAMILIES and "krishna" in KRUTIDEV_FONT_FAMILIES
+  assert "w-c-905" in WALKMAN_CHANAKYA_FONT_FAMILIES
+  assert kru2uni("vfHkO;f×tr") == "अभिव्यञ्जित"
+  assert decode_walkman_chanakya("ÜÓ ÜÒ ×Ó rQ") == "श्च श्व ञ्च क्त"
+
+
 def test_iast_legacy_gaudiya_and_shared_helpers():
   from indic_transliteration.font_converter._common import matches_font_family
   from indic_transliteration.font_converter.dv_tt import decode_deva_supplemental

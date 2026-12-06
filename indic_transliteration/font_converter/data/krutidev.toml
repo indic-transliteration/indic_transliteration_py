@@ -1,5 +1,5 @@
 # KrutiDev legacy Devanagari font tables.
-font_families = ["krutidev", "kruti dev", "kruti_dev", "kruti-dev"]
+font_families = ["krutidev", "kruti dev", "kruti_dev", "kruti-dev", "devlys", "krishna"]
 
 k2u = [
   ["ñ", "॰"],
@@ -114,6 +114,7 @@ k2u = [
   ["T", "ज्"],
   [">", "झ"],
   ["÷", "झ्"],
+  ["×", "ञ्"],
   ["¥", "ञ"],
   ["ê", "ट्ट"],
   ["ë", "ट्ठ"],

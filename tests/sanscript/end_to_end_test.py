@@ -122,6 +122,21 @@ def test_other_script_nukta_to_devanagari(scheme, source, devanagari):
         assert sanscript.transliterate(spelling, scheme, sanscript.DEVANAGARI) == devanagari
 
 
+def test_brahmic_nfd_equivalents():
+    for name, sc in sanscript.SCHEMES.items():
+        if sc.is_roman:
+            continue
+        for sec in ["vowels", "vowel_marks", "yogavaahas", "consonants", "extra_consonants", "accents"]:
+            for v in sc.get(sec, {}).values():
+                if not v or not isinstance(v, str):
+                    continue
+                nfd = unicodedata.normalize("NFD", v)
+                if nfd != v:
+                    assert sanscript.transliterate(nfd, name, sanscript.DEVANAGARI) == sanscript.transliterate(
+                        v, name, sanscript.DEVANAGARI
+                    ), (name, sec, v)
+
+
 def test_optitrans_to_itrans():
     assert sanscript.transliterate("shankara", sanscript.OPTITRANS, sanscript.ITRANS) == "sha~Nkara"
     assert sanscript.transliterate("manjIra", sanscript.OPTITRANS, sanscript.ITRANS) == "ma~njIra"

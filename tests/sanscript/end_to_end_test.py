@@ -137,6 +137,13 @@ def test_brahmic_nfd_equivalents():
                     ), (name, sec, v)
 
 
+def test_avestan_inherent_a_once():
+    assert sanscript.transliterate("कमलम्", sanscript.DEVANAGARI, "avestan") == "𐬐𐬀𐬨𐬀𐬮𐬀𐬨"
+    assert sanscript.transliterate(
+        "कमलम् अग्निः क्षत्रं ज्ञानम्", sanscript.DEVANAGARI, "avestan"
+    ) == "𐬐𐬀𐬨𐬀𐬮𐬀𐬨 𐬀𐬔𐬥𐬌𐬵 𐬐𐬴𐬀𐬙𐬭𐬀𐬩 𐬘𐬦𐬁𐬥𐬀𐬨"
+
+
 def test_optitrans_to_itrans():
     assert sanscript.transliterate("shankara", sanscript.OPTITRANS, sanscript.ITRANS) == "sha~Nkara"
     assert sanscript.transliterate("manjIra", sanscript.OPTITRANS, sanscript.ITRANS) == "ma~njIra"

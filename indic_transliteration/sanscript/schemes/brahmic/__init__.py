@@ -467,10 +467,3 @@ for f in os.listdir(data_path):
     cls = TamilScheme
   scheme = load_scheme(file_path=os.path.join(data_path, f), cls=cls)
   SCHEMES[scheme.name] = scheme
-
-# Bengali nukta letters can also be written as a base consonant followed by U+09BC.
-SCHEMES[BENGALI]["alternates"].update({
-  "ড়": ["ড\u09bc"],
-  "ঢ়": ["ঢ\u09bc"],
-  "য়": ["য\u09bc"],
-})

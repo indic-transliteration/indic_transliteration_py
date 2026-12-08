@@ -93,6 +93,16 @@ def test_bengali_nukta_to_devanagari(bengali, devanagari):
         assert sanscript.transliterate(spelling, sanscript.BENGALI, sanscript.DEVANAGARI) == devanagari
 
 
+@pytest.mark.parametrize(("assamese", "devanagari"), [
+    ("ড়", "ड़"),
+    ("ঢ়", "ढ़"),
+    ("য়", "य़"),
+])
+def test_assamese_nukta_to_devanagari(assamese, devanagari):
+    for spelling in (assamese, unicodedata.normalize("NFD", assamese)):
+        assert sanscript.transliterate(spelling, "assamese", sanscript.DEVANAGARI) == devanagari
+
+
 def test_optitrans_to_itrans():
     assert sanscript.transliterate("shankara", sanscript.OPTITRANS, sanscript.ITRANS) == "sha~Nkara"
     assert sanscript.transliterate("manjIra", sanscript.OPTITRANS, sanscript.ITRANS) == "ma~njIra"

@@ -490,6 +490,7 @@ def test_iast_legacy_gaudiya_and_shared_helpers():
   assert decode_latex_iast("SIRCAR, D.C. and SHASTRI, H.P. param. namah.") == "SIRCAR, D.C. and SHASTRI, H.P. paraṃ namaḥ"
   from indic_transliteration.font_converter.iast_legacy import decode_urwpalladioskt
   assert decode_urwpalladioskt("±×U 36,000 PA×I TIRUV°YMOîI NAMM°îV°R ŒrÁvaiÈõava") == "ĪḌU 36,000 PAḌI TIRUVĀYMOḺI NAMMĀḺVĀR Śrīvaiṣṇava"
+  assert decode_urwpalladioskt("Ô Ú") == "Ṅ ṃ"
 
 
 def test_velthuis_dvng_and_sd_tt_additions():

@@ -144,6 +144,45 @@ def test_avestan_inherent_a_once():
     ) == "𐬐𐬀𐬨𐬀𐬮𐬀𐬨 𐬀𐬔𐬥𐬌𐬵 𐬐𐬴𐬀𐬙𐬭𐬀𐬩 𐬘𐬦𐬁𐬥𐬀𐬨"
 
 
+@pytest.mark.parametrize(("scheme", "text", "iso"), [
+    (sanscript.ORIYA, "ବଇବସୁତ ବୈବସୁତ", "ba:ibasuta baibasuta"),
+    (sanscript.DEVANAGARI, "प्रउग प्रौग", "pra:uga prauga"),
+    (sanscript.DEVANAGARI, "अइ अउ ऐ औ कि कु कै कौ", "a:i a:u ai au ki ku kai kau"),
+])
+def test_iso_vowel_hiatus(scheme, text, iso):
+    assert sanscript.transliterate(text, scheme, sanscript.ISO) == iso
+    assert sanscript.transliterate(iso, sanscript.ISO, scheme) == text
+
+
+def test_iso_vowel_hiatus_boundaries():
+    dev = sanscript.DEVANAGARI
+    assert sanscript.transliterate("aइ अi कi", dev, sanscript.ISO) == "ai ai kai"
+    assert sanscript.transliterate("A:I a: a: i a::u", sanscript.ISO, dev) == "अइ अ: अ: इ अ::उ"
+    assert sanscript.transliterate("<a:i>", sanscript.ISO, dev, suspend_on={"<"}, suspend_off={">"}) == "<a:i>"
+    assert sanscript.transliterate("अइ अउ", dev, sanscript.IAST) == "ai au"
+    assert sanscript.transliterate("a:i", sanscript.IAST, dev) == "अ:इ"
+
+
+@pytest.mark.parametrize(("iso", "expected"), [
+    ("ka:í A:Í", "कइ᳓ अइ᳓"), ("a:ú A:Ú", "अउ᳓ अउ᳓"),
+    ("a:ì A:Ì", "अइ᳙ अइ᳙"), ("a:ù A:Ù", "अउ᳙ अउ᳙"),
+])
+def test_iso_vowel_hiatus_accents(iso, expected):
+    for form in ("NFC", "NFD"):
+        spelling = unicodedata.normalize(form, iso)
+        assert sanscript.transliterate(spelling, sanscript.ISO, sanscript.DEVANAGARI) == expected
+
+
+@pytest.mark.parametrize("iso", ["a:ī", "a:ū", "a:aí", "ā:í", "ki:ù", "a::ú"])
+def test_iso_vowel_hiatus_preserves_other_colons(iso):
+    left, right = iso.split(":", 1)
+    for form in ("NFC", "NFD"):
+        source = unicodedata.normalize(form, iso)
+        parts = [sanscript.transliterate(unicodedata.normalize(form, part), sanscript.ISO, sanscript.DEVANAGARI)
+                 for part in (left, right)]
+        assert sanscript.transliterate(source, sanscript.ISO, sanscript.DEVANAGARI) == ":".join(parts)
+
+
 def test_optitrans_to_itrans():
     assert sanscript.transliterate("shankara", sanscript.OPTITRANS, sanscript.ITRANS) == "sha~Nkara"
     assert sanscript.transliterate("manjIra", sanscript.OPTITRANS, sanscript.ITRANS) == "ma~njIra"

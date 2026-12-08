@@ -1,6 +1,6 @@
 import regex
 
-from indic_transliteration.sanscript.schemes import brahmic
+from indic_transliteration.sanscript.schemes import brahmic, roman
 
 
 def _brahmic(data, scheme_map, **kw):
@@ -28,6 +28,8 @@ def _brahmic(data, scheme_map, **kw):
   consonants = scheme_map.consonants
   non_marks_viraama = scheme_map.non_marks_viraama
   to_roman = scheme_map.to_scheme.is_roman
+  to_iso = scheme_map.to_scheme.name == roman.ISO
+  after_short_a = False
   # Not always the Latin letter, e.g. in Cyrillic.
   inherent_a = scheme_map.to_scheme["vowels"]["अ"]
   max_key_length_from_scheme = scheme_map.max_key_length_from_scheme
@@ -78,6 +80,12 @@ def _brahmic(data, scheme_map, **kw):
 
       if found:
         to_roman_had_consonant = to_roman and token in consonants
+        if to_iso:
+          # ISO 15919, rule 15: distinguish vowel hiatus from the diphthongs ai and au.
+          vowel = scheme_map.vowels.get(token) if token not in vowel_marks else None
+          if after_short_a and vowel in ("i", "u"):
+            buf[-1] = ":" + buf[-1]
+          after_short_a = to_roman_had_consonant or vowel == "a"
         i += len(token)
         break        
       else:

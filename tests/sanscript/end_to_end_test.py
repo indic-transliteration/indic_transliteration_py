@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import unicodedata
 
 import pytest
 
@@ -80,6 +81,16 @@ def test_from_devanagari(test_case):
     result = sanscript.transliterate(dev_string, sanscript.DEVANAGARI, script)
     result_dev = sanscript.transliterate(result, script, sanscript.DEVANAGARI)
     assert expected_text == result or dev_string==result_dev, "Failed to convert to " + script + " from devanAgarI: got " + result + " instead of " + expected_text
+
+
+@pytest.mark.parametrize(("bengali", "devanagari"), [
+    ("রাজবাড়ী", "राजवाड़ी"),
+    ("ঢ়", "ढ़"),
+    ("তেবারিয়া", "तेवारिय़ा"),
+])
+def test_bengali_nukta_to_devanagari(bengali, devanagari):
+    for spelling in (bengali, unicodedata.normalize("NFD", bengali)):
+        assert sanscript.transliterate(spelling, sanscript.BENGALI, sanscript.DEVANAGARI) == devanagari
 
 
 def test_optitrans_to_itrans():

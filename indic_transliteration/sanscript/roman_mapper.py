@@ -1,3 +1,5 @@
+from unicodedata import normalize
+
 import regex
 from indic_transliteration.sanscript.schemes import roman
 
@@ -19,6 +21,7 @@ def _roman(data, scheme_map, **kw):
   ambiguous_om = scheme_map.ambiguous_om
   max_key_length_from_scheme = scheme_map.max_key_length_from_scheme
   to_roman = scheme_map.to_scheme.is_roman
+  from_iso_to_brahmic = scheme_map.from_scheme.name == roman.ISO and not to_roman
 
   togglers = kw.pop('togglers', set())
   suspend_on = kw.pop('suspend_on', set())
@@ -30,6 +33,7 @@ def _roman(data, scheme_map, **kw):
   buf = []
   i = 0
   had_consonant = found = False
+  short_a_end = hiatus_vowel_at = -1
   len_data = len(data)
   append = buf.append
 
@@ -65,6 +69,17 @@ def _roman(data, scheme_map, **kw):
         token = token[:-1]
         continue
 
+      if i == hiatus_vowel_at:
+        vowel = normalize("NFC", token.lower())
+        if vowel in vowels:
+          hiatus_vowel_at = -1
+          if vowel in ("i", "u", "í", "ì", "ú", "ù"):
+            buf.pop()  # Replace the pending colon with the independent vowel.
+            append(vowels[vowel])
+            i += len(token)
+            found = True
+            break
+
       # Catch the pattern CV, where C is a consonant and V is a vowel.
       # V should be rendered as a vowel mark, a.k.a. a "dependent"
       # vowel. But due to the nature of Brahmic scripts, 'a' is implicit
@@ -87,9 +102,16 @@ def _roman(data, scheme_map, **kw):
         append(non_marks_viraama[token])
         found = True
 
+      elif token == ":" and i == short_a_end:
+        append(token)
+        hiatus_vowel_at = i + 1
+        found = True
+
       if found:
         had_consonant = token in consonants
         i += len(token)
+        if from_iso_to_brahmic and token in ("a", "A"):
+          short_a_end = i
         break
       else:
         token = token[:-1]

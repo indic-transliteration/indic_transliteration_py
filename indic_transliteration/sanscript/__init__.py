@@ -182,6 +182,37 @@ class SchemeMap(object):
         self.vowels[accented_vowel] = self.vowels[base_vowel] + target_accent
         self.non_marks_viraama.update(self.vowels)
 
+    # Which token lengths are worth trying at each position, indexed by the
+    # first character there. Built once per map (maps are cached), and used by
+    # the scanners to skip lengths that cannot match anything.
+    self.token_lengths = self._make_token_lengths()
+
+  def _make_token_lengths(self):
+    """Map each first character to the lengths (longest first) of the
+    lookup keys that start with it.
+
+    The scanners try the longest possible token at each position and shorten
+    it one character at a time until something matches. Most of those tries
+    are slices that cannot be in any map. With this index they only slice
+    and look up lengths at which some key starting with the current character
+    exists. Only the keys the scanners actually look up count: for Roman
+    sources the vowels and non_marks_viraama (plus ":" for ISO hiatus); for
+    Brahmic sources vowel_marks and non_marks_viraama at lengths above 1, since
+    a single character is always consumed there anyway.
+    """
+    if self.from_scheme.is_roman:
+      keys = set(self.vowels) | set(self.non_marks_viraama) | {":"}
+    else:
+      keys = set(self.vowel_marks) | set(self.non_marks_viraama)
+    lengths = {}
+    for key in keys:
+      if key:
+        lengths.setdefault(key[0], set()).add(len(key))
+    if not self.from_scheme.is_roman:
+      for first in lengths:
+        lengths[first].add(1)
+    return {first: tuple(sorted(found, reverse=True)) for first, found in lengths.items()}
+
 
   def __str__(self):
     import pprint

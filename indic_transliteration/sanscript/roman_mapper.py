@@ -43,17 +43,30 @@ def _roman(data, scheme_map, **kw):
   # `suspended` overrides `toggled`.
   suspended = False
 
-  while i <= len_data:
-    # The longest token in the source scheme has length `max_key_length_from_scheme`. Iterate
-    # over `data` while taking `max_key_length_from_scheme` characters at a time. If we don`t
-    # find the character group in our scheme map, lop off a character and
-    # try again.
-    #
-    # If we've finished reading through `data`, then `token` will be empty
-    # and the loop below will be skipped.
-    token = data[i:i + max_key_length_from_scheme]
+  # Token lengths worth trying, by first character (see SchemeMap._make_token_lengths).
+  token_lengths = scheme_map.token_lengths
+  # Toggle and suspend tokens are not in the index, so with any of them set,
+  # every length is tried, as before.
+  try_every_length = bool(togglers or suspend_on or suspend_off)
 
-    while token:
+  while i <= len_data:
+    # Try the longest token that can match at `i` first, then shorter ones.
+    # Usually only the lengths at which some key starts with `data[i]` are
+    # tried. Every length from `max_key_length_from_scheme` down is tried
+    # when toggle/suspend options are given, or at a possible ISO vowel
+    # hiatus, where the token is normalized before lookup.
+    #
+    # If we've finished reading through `data`, then nothing is tried and
+    # the loop below is skipped.
+    if try_every_length or i == hiatus_vowel_at:
+      lengths = range(min(max_key_length_from_scheme, len_data - i), 0, -1)
+    elif i < len_data:
+      lengths = token_lengths.get(data[i], ())
+    else:
+      lengths = ()
+
+    for token_length in lengths:
+      token = data[i:i + token_length]
       if token in togglers:
         toggled = not toggled
         i += 2  # skip over the token
@@ -66,7 +79,6 @@ def _roman(data, scheme_map, **kw):
         suspended = False
 
       if toggled or suspended:
-        token = token[:-1]
         continue
 
       if i == hiatus_vowel_at:
@@ -113,8 +125,6 @@ def _roman(data, scheme_map, **kw):
         if from_iso_to_brahmic and token in ("a", "A"):
           short_a_end = i
         break
-      else:
-        token = token[:-1]
 
     # We've exhausted the token; this must be some other character. Due to
     # the implicit 'a', we must explicitly end any lingering consonants

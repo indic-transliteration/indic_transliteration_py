@@ -32,7 +32,6 @@ def _brahmic(data, scheme_map, **kw):
   after_short_a = False
   # Not always the Latin letter, e.g. in Cyrillic.
   inherent_a = scheme_map.to_scheme["vowels"]["अ"]
-  max_key_length_from_scheme = scheme_map.max_key_length_from_scheme
 
   if to_roman and len(scheme_map.accents) > 0:
     pattern = "([%s])([%s])" % ("".join(scheme_map.from_scheme['yogavaahas']), "".join(scheme_map.accents.keys()))
@@ -45,17 +44,21 @@ def _brahmic(data, scheme_map, **kw):
   # logging.debug(pprint.pformat(scheme_map.consonants))
 
   # We dont just translate each brAhmic character one after another in order to prefer concise transliterations when possible - for example ज्ञ -> jn in optitrans rather than j~n.
-  while i <= len(data):
-    # The longest token in the source scheme has length `max_key_length_from_scheme`. Iterate
-    # over `data` while taking `max_key_length_from_scheme` characters at a time. If we don`t
-    # find the character group in our scheme map, lop off a character and
-    # try again.
+  # Token lengths worth trying, by first character (see SchemeMap._make_token_lengths).
+  token_lengths = scheme_map.token_lengths
+  len_data = len(data)
+  while i <= len_data:
+    # Try the longest token that can match at `i` first, then shorter ones,
+    # but only lengths at which some key starts with `data[i]`. A single
+    # character always matches (it is copied through if it isn't mapped),
+    # so a character that starts no longer key is tried at length 1 only.
     #
-    # If we've finished reading through `data`, then `token` will be empty
-    # and the loop below will be skipped.
-    token = data[i:i + max_key_length_from_scheme]
+    # If we've finished reading through `data`, then nothing is tried and
+    # the loop below is skipped.
+    lengths = token_lengths.get(data[i], (1,)) if i < len_data else ()
 
-    while token:
+    for token_length in lengths:
+      token = data[i:i + token_length]
       if len(token) == 1:
         if token in vowel_marks:
           append(vowel_marks[token])
@@ -87,9 +90,7 @@ def _brahmic(data, scheme_map, **kw):
             buf[-1] = ":" + buf[-1]
           after_short_a = to_roman_had_consonant or vowel == "a"
         i += len(token)
-        break        
-      else:
-        token = token[:-1]
+        break
 
     # Continuing the outer while loop.
     # We've exhausted the token; this must be some other character. Due to
@@ -98,7 +99,7 @@ def _brahmic(data, scheme_map, **kw):
     if not found:
       if to_roman_had_consonant:
         append(next(iter(virama.values())))
-      if i < len(data):
+      if i < len_data:
         append(data[i])
         to_roman_had_consonant = False
       i += 1

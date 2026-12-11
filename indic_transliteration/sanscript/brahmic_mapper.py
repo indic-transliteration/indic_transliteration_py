@@ -1,6 +1,5 @@
-import regex
-
 from indic_transliteration.sanscript.schemes import brahmic, roman
+from indic_transliteration.sanscript.schemes import compiled_regex
 
 
 def _brahmic(data, scheme_map, **kw):
@@ -35,7 +34,7 @@ def _brahmic(data, scheme_map, **kw):
 
   if to_roman and len(scheme_map.accents) > 0:
     pattern = "([%s])([%s])" % ("".join(scheme_map.from_scheme['yogavaahas']), "".join(scheme_map.accents.keys()))
-    data = regex.sub(pattern, "\\2\\1", data)
+    data = compiled_regex(pattern).sub("\\2\\1", data)
 
   buf = []
   i = 0

@@ -14,6 +14,23 @@ class VisargaApproximation(IntEnum):
   H = 1
 
 
+_compiled_regexes = {}
+
+
+def compiled_regex(pattern):
+  """Return `pattern` compiled with the `regex` module, compiling it only once.
+
+  `regex.sub(pattern, ...)` looks the pattern up in the module's own cache on
+  every call, which costs several microseconds; on short inputs (one line at a
+  time) that is a large part of a transliteration. Keyed by the pattern text,
+  so a scheme edited at run time just gets a new entry.
+  """
+  compiled = _compiled_regexes.get(pattern)
+  if compiled is None:
+    compiled = _compiled_regexes[pattern] = regex.compile(pattern)
+  return compiled
+
+
 def _as_list(value):
   """A shortcut value may be a single string or a list of equivalent strings."""
   if isinstance(value, (list, tuple)):
@@ -42,8 +59,13 @@ class Scheme(dict):
     self.long_vowels = [self["vowels"][x] for x in "आईऊॠएऐओऔ"]
 
   def fix_om(self, data_in):
-    replacement_pattern = r"(?<=(^|\s|\p{Punct}))%s(%s|%s)(?=(\s|$|\p{Punct}))" % (self["vowels"]["ओ"], self["yogavaahas"]["ं"], self["consonants"]["म"] + self["virama"]["्"])
-    return regex.sub(replacement_pattern, self["symbols"]["ॐ"], data_in)
+    o = self["vowels"]["ओ"]
+    replacement_pattern = r"(?<=(^|\s|\p{Punct}))%s(%s|%s)(?=(\s|$|\p{Punct}))" % (o, self["yogavaahas"]["ं"], self["consonants"]["म"] + self["virama"]["्"])
+    om = self["symbols"]["ॐ"]
+    if o not in data_in:
+      # The pattern starts with this vowel, so there is nothing to fix.
+      return data_in
+    return compiled_regex(replacement_pattern).sub(om, data_in)
 
   def apply_shortcuts(self, data_in):
     if "shortcuts" in self:

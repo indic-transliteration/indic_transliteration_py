@@ -4,6 +4,10 @@ import os
 
 import pytest
 
+from indic_transliteration.font_converter.anu_telugu import (
+  AnuTeluguConverter,
+  decode_anu_telugu,
+)
 from indic_transliteration.font_converter.dv_tt import (
   DvTtConverter,
   DvTtSurekhConverter,
@@ -105,6 +109,29 @@ def test_tam_and_egrantamil_converters():
   eg = EGrantamilConverter(char_map=emap)
   assert eg.convert("\ue16c\ue0e4\ue131வாசக\ue0eaஶ\ue0deேதா") == "ஷிர்புவாசகஶ்ஶப்தோ"
   assert decode_egrantamil("ப\u09b6\u09c1", {"\u09b6": "श", "\u09c1": "ु"}) == "பஶு"
+
+
+def test_decode_anu_telugu():
+  conv = AnuTeluguConverter()
+  # Running head, visarga, sri-ligature, danda, quotes, digits.
+  assert decode_anu_telugu("y˚<ës¡údü+Á>∑Vü≤eTT") == "వేదార్థసంగ్రహము"
+  assert decode_anu_telugu("l'") == "శ్రీః"
+  assert conv.convert("uÛÑ÷$Tø£") == "భూమిక"
+  assert decode_anu_telugu("ªªdüˆµµ") == "‚‚స।’’"
+  assert decode_anu_telugu("1017- 1137") == "1017- 1137"
+  # Conjuncts: preposed ra-vattu, triple-ra prefix, compact shortcut.
+  assert decode_anu_telugu("Á>∑") == "గ్ర"
+  assert decode_anu_telugu("Å<ëí") == "ద్ణ్రా"
+  assert decode_anu_telugu("Á«") == "ర్వ"
+  # Post-vattu ai-stroke, vocalic-r sign, dedicated rsa vattu.
+  assert decode_anu_telugu("<Ó«Ì‘·") == "ద్వైత"
+  assert decode_anu_telugu("è‹ì") == "ృతిని"
+  assert decode_anu_telugu("]¸") == "ర్షి"
+  # Single-byte conjunct ligature, Pudukottai sorts glyphs.
+  assert decode_anu_telugu("XÊg") == "శాస్త్ర"
+  assert decode_anu_telugu("c") == "ఽ"
+  assert decode_anu_telugu("w") == "ఴ"
+  assert conv.convert("") == ""
 
 
 def test_krutidev_converter_python3():

@@ -128,9 +128,12 @@ class SchemeMap(object):
     self.max_key_length_from_scheme = max(len(x) for g in from_scheme
                                           for x in from_scheme[g])
 
-    # Tamil writes க for ka/kha/ga/gha etc. When reading it, a shared letter
-    # should give the first (unvoiced, unaspirated) sound, not the last one.
-    first_symbol_wins = from_scheme.name == brahmic.TAMIL
+    # Tamil-family scripts write க for ka/kha/ga/gha etc. When reading them,
+    # a shared letter should give the first (unvoiced, unaspirated) sound,
+    # not the last one. (sanscript.js #89 applies the same rule to the same
+    # three schemes.)
+    first_symbol_wins = from_scheme.name in (brahmic.TAMIL, "brahmi_tamil", "vattelutu")
+    seen_consonant_symbols = set()
     for group in from_scheme.keys():
       if group in ["alternates", "accented_vowel_alternates"]:
         continue
@@ -149,9 +152,12 @@ class SchemeMap(object):
             continue
           if (to_scheme_symbol == "") and (group not in ["virama", "zwj", "skip"]):
             to_scheme_symbol = from_scheme_symbol
-          if first_symbol_wins and group.endswith('consonants') and from_scheme_symbol in conjunct_map:
+          if first_symbol_wins and group.endswith('consonants') and (
+              from_scheme_symbol in conjunct_map or from_scheme_symbol in seen_consonant_symbols):
             continue
           conjunct_map[from_scheme_symbol] = to_scheme_symbol
+          if group.endswith('consonants'):
+            seen_consonant_symbols.add(from_scheme_symbol)
           if from_scheme_symbol in from_scheme.get("alternates", {}):
             for k_syn in from_scheme["alternates"][from_scheme_symbol]:
               conjunct_map[k_syn] = to_scheme_symbol

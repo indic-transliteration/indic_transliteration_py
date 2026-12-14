@@ -214,11 +214,27 @@ $ sanscript [OPTIONS] [INPUT_STRING]
 
 Have a problem or question? Please head to [github](https://github.com/indic-transliteration/indic_transliteration_py).
 
+## Benchmarks
+
+Measured on Linux x86_64 (~1.5 s timed loops, warm caches, `nice -n 19`; Python 3.12 / Node v20.16.0):
+
+| Case | Python (pure) | JS (pure) | Py → Rust (PyO3) | JS → Rust (WASM) | Rust native |
+|---|---:|---:|---:|---:|---:|
+| HK → Devanagari (short) | 50.1 µs | 6.4 µs | 3.34 µs | 3.31 µs | **0.77 µs** |
+| Devanagari → ISO (short) | 61.5 µs | 10.4 µs | 4.83 µs | 5.21 µs | **2.29 µs** |
+| Devanagari → Bengali (short) | 38.0 µs | 7.1 µs | 3.79 µs | 3.75 µs | **1.23 µs** |
+| HK → Devanagari (~2,600 chars) | 2,307 µs | 499 µs | 40.6 µs | 84.8 µs | **30.6 µs** |
+| Mixed cycle (5 pairs) | 49.0 µs | 8.1 µs | 4.46 µs | 4.54 µs | **1.63 µs** |
+
+## Architecture
+
+Core transliteration, scheme detection, Brahmic helpers, and Devanagari accent conversion run in the compiled `indic_transliteration._core` Rust extension (wrapping the `sanscript` crate) built with `maturin`.
+
 ## Packaging
 
 - ~/.pypirc should have your pypi login credentials.
 ```
-python setup.py bdist_wheel
+maturin build --release
 twine upload dist/* --skip-existing
 ```
 

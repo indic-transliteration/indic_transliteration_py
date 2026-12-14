@@ -1,0 +1,18 @@
+[package]
+name = "indic_transliteration-python"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "_core"
+crate-type = ["cdylib"]
+doc = false
+
+[dependencies]
+sanscript = "0.3"
+pyo3 = { version = "0.23.3", features = ["extension-module", "abi3-py312"] }
+
+[package.metadata.maturin]
+name = "indic_transliteration._core"
+python-source = ".."

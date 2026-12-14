@@ -81,3 +81,21 @@ def test_om_after_consonant():
   assert sanscript.transliterate("oM govinxoM", "wx", sanscript.DEVANAGARI) == "ॐ गोविन्दों"
   assert sanscript.transliterate("oM govinxoM", "wx", "kannada") == sanscript.transliterate("ॐ गोविन्दों", sanscript.DEVANAGARI, "kannada")
   assert sanscript.transliterate("OM", sanscript.ITRANS, sanscript.DEVANAGARI) == "ॐ"
+
+
+def test_mutated_scheme_routes_through_custom_rust():
+  import copy
+  slp = sanscript.SCHEMES[sanscript.SLP1]
+  had_accents = "accents" in slp
+  orig = copy.deepcopy(dict(slp.get("accents", {})))
+  try:
+    slp.setdefault("accents", {})["꣡"] = "%"
+    assert sanscript.transliterate("%", sanscript.SLP1, sanscript.DEVANAGARI) == "꣡"
+  finally:
+    if had_accents:
+      slp["accents"].clear()
+      slp["accents"].update(orig)
+    else:
+      slp.pop("accents", None)
+    slp._dirty = False
+

@@ -1,0 +1,67 @@
+[build-system]
+requires = ["maturin>=1.5,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "indic_transliteration"
+version = "2.4.0"
+description = "Transliteration tools to convert text in one indic script encoding to another (Rust core via sanscript, Python shell)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Sanskrit programmers", email = "sanskrit-programmers@googlegroups.com" }]
+keywords = [
+  "indic", "script", "transliteration", "hindi", "sanskrit", "samskritam",
+  "kannada", "devanagari", "tamil", "malayalam", "telugu", "gurmukhi",
+  "gujarati", "bengali", "oriya", "harvard-kyoto", "iast", "slp1", "wx",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Natural Language :: Hindi",
+  "Natural Language :: Tamil",
+  "Natural Language :: Bengali",
+  "Natural Language :: Panjabi",
+  "Natural Language :: Marathi",
+  "Topic :: Text Processing :: Linguistic",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+]
+dependencies = [
+  "regex",
+  "typer",
+  "toml",
+  "roman",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+extras = [
+  "sandhi",
+  "selenium",
+  "aksharamukha",
+  "pandas",
+  "tqdm",
+  "vidyut",
+  "fonttools",
+]
+
+[project.scripts]
+sanscript = "indic_transliteration.sanscript_cli:app"
+
+[project.urls]
+Homepage = "https://github.com/indic-transliteration/indic_transliteration_py"
+
+[tool.maturin]
+manifest-path = "python/Cargo.toml"
+python-source = "."
+module-name = "indic_transliteration._core"
+include = [
+  "LICENSE.txt",
+  "indic_transliteration/sanscript/schemes/data/**/*",
+  "indic_transliteration/font_converter/data/**/*",
+]
+features = []

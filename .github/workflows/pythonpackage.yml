@@ -60,7 +60,7 @@ jobs:
     - name: Build test (outside checkout)
       working-directory: /tmp
       run: |
-        python -c "from indic_transliteration import sanscript, font_converter; assert sanscript.transliterate('saMskRtam', 'hk', 'devanagari') == 'संस्कृतम्'; assert font_converter.krutidev2unicode.kru2uni('Jherh') == 'श्रीमती'"
+        python -c "from indic_transliteration import sanscript; from indic_transliteration.font_converter.krutidev2unicode import kru2uni; assert sanscript.transliterate('saMskRtam', 'hk', 'devanagari') == 'संस्कृतम्'; assert kru2uni('Jherh') == 'श्रीमती'"
     - name: Test with pytest
       run: |
         pip install pytest

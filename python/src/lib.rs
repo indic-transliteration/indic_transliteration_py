@@ -31,7 +31,7 @@ fn scheme_def_from_py(
     is_roman: bool,
     obj: &Bound<'_, PyAny>,
 ) -> PyResult<SchemeDef> {
-    let dict = obj.downcast::<PyDict>()?;
+    let dict = obj.cast::<PyDict>()?;
     let mut def = SchemeDef::new(name, is_roman);
     let mut alternates: Vec<(String, Vec<String>)> = Vec::new();
     let mut accented: Vec<(String, Vec<String>)> = Vec::new();
@@ -40,7 +40,7 @@ fn scheme_def_from_py(
     for (k_any, v_any) in dict.iter() {
         let group: String = k_any.extract()?;
         if group == "alternates" {
-            if let Ok(sub) = v_any.downcast::<PyDict>() {
+            if let Ok(sub) = v_any.cast::<PyDict>() {
                 for (sk, sv) in sub.iter() {
                     let key: String = sk.extract()?;
                     let vals = extract_str_list(&sv)?;
@@ -50,7 +50,7 @@ fn scheme_def_from_py(
             continue;
         }
         if group == "accented_vowel_alternates" {
-            if let Ok(sub) = v_any.downcast::<PyDict>() {
+            if let Ok(sub) = v_any.cast::<PyDict>() {
                 for (sk, sv) in sub.iter() {
                     let key: String = sk.extract()?;
                     let vals = extract_str_list(&sv)?;
@@ -60,7 +60,7 @@ fn scheme_def_from_py(
             continue;
         }
         if group == "shortcuts" {
-            if let Ok(sub) = v_any.downcast::<PyDict>() {
+            if let Ok(sub) = v_any.cast::<PyDict>() {
                 let mut singles = Vec::new();
                 for (sk, sv) in sub.iter() {
                     let key: String = sk.extract()?;
@@ -74,7 +74,7 @@ fn scheme_def_from_py(
             }
             continue;
         }
-        if let Ok(sub) = v_any.downcast::<PyDict>() {
+        if let Ok(sub) = v_any.cast::<PyDict>() {
             let mut pairs = Vec::new();
             for (sk, sv) in sub.iter() {
                 if let Ok(val_s) = sv.extract::<String>() {

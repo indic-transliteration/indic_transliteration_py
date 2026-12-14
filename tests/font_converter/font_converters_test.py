@@ -4,17 +4,17 @@ import os
 
 import pytest
 
-from indic_transliteration.font_converter.anu_telugu import (
+from indic_transliteration.font_converter import (
   AnuTeluguConverter,
   decode_anu_telugu,
 )
-from indic_transliteration.font_converter.dv_tt import (
+from indic_transliteration.font_converter import (
   DvTtConverter,
   DvTtSurekhConverter,
   decode_dv_tt,
   decode_sd_tt,
 )
-from indic_transliteration.font_converter.krutidev2unicode import KrutiDevConverter, kru2uni
+from indic_transliteration.font_converter import KrutiDevConverter, kru2uni
 from indic_transliteration.font_converter.opentype_devanagari import (
   OpenTypeDevanagariConverter,
   _REPH_SENTINEL,
@@ -26,11 +26,11 @@ from indic_transliteration.font_converter.opentype_devanagari import (
   normalize_font_family,
   strip_subset_prefix,
 )
-from indic_transliteration.font_converter.shree_dev7 import (
+from indic_transliteration.font_converter import (
   ShreeDev7Converter,
   decode_shree_dev7,
 )
-from indic_transliteration.font_converter.tamil import (
+from indic_transliteration.font_converter import (
   EGrantamilConverter,
   NIRMALA_TAMIL_GLYPH_MAP,
   TamConverter,
@@ -225,7 +225,7 @@ def test_shree_dev7_converter():
 
 
 def test_aps_dv_converter():
-  from indic_transliteration.font_converter.aps_dv import ApsDvConverter, decode_aps_dv
+  from indic_transliteration.font_converter import ApsDvConverter, decode_aps_dv
 
   conv = ApsDvConverter()
   assert conv.convert("~~ vecees jeIeJeeÙe ~~") == "॥ नमो राघवाय ॥"
@@ -251,7 +251,7 @@ def test_aps_dv_converter():
 
 
 def test_walkman_chanakya_converter():
-  from indic_transliteration.font_converter.walkman_chanakya import (
+  from indic_transliteration.font_converter import (
     WalkmanChanakyaConverter,
     decode_walkman_chanakya,
   )
@@ -361,7 +361,7 @@ def test_opentype_absorbed_mark_context_subst():
 
 
 def test_sanskrit99_and_sanskrit98_converters():
-  from indic_transliteration.font_converter.sanskrit99 import (
+  from indic_transliteration.font_converter import (
     Sanskrit98Converter,
     Sanskrit99Converter,
     decode_sanskrit99,
@@ -393,7 +393,7 @@ def test_sanskrit99_and_sanskrit98_converters():
 
 
 def test_inai_and_mylai_sri_tamil_converters():
-  from indic_transliteration.font_converter.tamil import (
+  from indic_transliteration.font_converter import (
     InaiTamilConverter,
     decode_inai_tamil,
     decode_inai_tamil_runs,
@@ -424,7 +424,7 @@ def test_inai_and_mylai_sri_tamil_converters():
 
 
 def test_chanakya_converter():
-  from indic_transliteration.font_converter.chanakya import (
+  from indic_transliteration.font_converter import (
     ChanakyaConverter,
     decode_chanakya,
   )
@@ -444,7 +444,7 @@ def test_chanakya_converter():
 
 
 def test_arial_unicode_tamil_decoder():
-  from indic_transliteration.font_converter.tamil import (
+  from indic_transliteration.font_converter import (
     decode_arial_unicode_tamil,
     decode_latha_pdf_tamil,
   )
@@ -475,8 +475,8 @@ def test_arial_unicode_devanagari_decoder():
 
 
 def test_walkman_and_krutidev_aliases_and_ligatures():
-  from indic_transliteration.font_converter.krutidev2unicode import KRUTIDEV_FONT_FAMILIES, kru2uni
-  from indic_transliteration.font_converter.walkman_chanakya import (
+  from indic_transliteration.font_converter import KRUTIDEV_FONT_FAMILIES, kru2uni
+  from indic_transliteration.font_converter import (
     WALKMAN_CHANAKYA_FONT_FAMILIES,
     decode_walkman_chanakya,
   )
@@ -488,10 +488,10 @@ def test_walkman_and_krutidev_aliases_and_ligatures():
 
 
 def test_iast_legacy_gaudiya_and_shared_helpers():
-  from indic_transliteration.font_converter._common import matches_font_family
-  from indic_transliteration.font_converter.dv_tt import decode_deva_supplemental
-  from indic_transliteration.font_converter.gaudiya import to_iast
-  from indic_transliteration.font_converter.iast_legacy import (
+  from indic_transliteration.font_converter import matches_font_family
+  from indic_transliteration.font_converter import decode_deva_supplemental
+  from indic_transliteration.font_converter import to_iast
+  from indic_transliteration.font_converter import (
     BALARAM_FONT_FAMILIES,
     BalaramConverter,
     TransIndicConverter,
@@ -508,21 +508,21 @@ def test_iast_legacy_gaudiya_and_shared_helpers():
   assert TransIndicConverter().convert("Tiruvāymoḻi l˜") == "Tiruvāymoḻi ḻ"
   assert decode_deva_supplemental("Uø") == "ङ्क्ष"
   assert decode_deva_supplemental(" { ") == " द्ग "
-  from indic_transliteration.font_converter.iast_legacy import decode_indologist_glyph_name, decode_latex_iast
+  from indic_transliteration.font_converter import decode_indologist_glyph_name, decode_latex_iast
   assert decode_indologist_glyph_name("Sacute") == "Ś"
   assert decode_indologist_glyph_name("ndot") == "ṅ"
   assert decode_indologist_glyph_name("aring") == "ā"
   assert decode_indologist_glyph_name("sdotunder") == "ṣ"
   assert decode_latex_iast("M¯ım¯a ˙ms¯as¯utra .. Ks.etra") == "Mīmāṃsāsūtra 2.4.8 Kṣetra"
   assert decode_latex_iast("SIRCAR, D.C. and SHASTRI, H.P. param. namah.") == "SIRCAR, D.C. and SHASTRI, H.P. paraṃ namaḥ"
-  from indic_transliteration.font_converter.iast_legacy import decode_urwpalladioskt
+  from indic_transliteration.font_converter import decode_urwpalladioskt
   assert decode_urwpalladioskt("±×U 36,000 PA×I TIRUV°YMOîI NAMM°îV°R ŒrÁvaiÈõava") == "ĪḌU 36,000 PAḌI TIRUVĀYMOḺI NAMMĀḺVĀR Śrīvaiṣṇava"
   assert decode_urwpalladioskt("Ô Ú") == "Ṅ ṃ"
 
 
 def test_velthuis_dvng_and_sd_tt_additions():
-  from indic_transliteration.font_converter.dv_tt import decode_sd_tt
-  from indic_transliteration.font_converter.velthuis_dvng import decode_velthuis_dvng_glyph_names
+  from indic_transliteration.font_converter import decode_sd_tt
+  from indic_transliteration.font_converter import decode_velthuis_dvng_glyph_names
 
   assert decode_sd_tt("p", full=False) == "श्च"
   assert decode_sd_tt("q", full=False) == "ह्न"
@@ -544,15 +544,15 @@ def test_velthuis_dvng_and_sd_tt_additions():
 
 
 def test_adhawin_mylai_sri_shusha_and_sanskritnew():
-  from indic_transliteration.font_converter.sanskrit99 import SANSKRIT99_FONT_FAMILIES, decode_sanskrit99
-  from indic_transliteration.font_converter.shusha import ShushaConverter, decode_shusha
-  from indic_transliteration.font_converter.tamil import (
+  from indic_transliteration.font_converter import SANSKRIT99_FONT_FAMILIES, decode_sanskrit99
+  from indic_transliteration.font_converter import ShushaConverter, decode_shusha
+  from indic_transliteration.font_converter import (
     AdhawinTamilConverter,
     MylaiSriConverter,
     decode_adhawin_tamil,
     decode_mylai_sri_tamil,
   )
-  from indic_transliteration.font_converter._common import matches_font_family
+  from indic_transliteration.font_converter import matches_font_family
 
   assert matches_font_family("BNILED+SanskritNew4", SANSKRIT99_FONT_FAMILIES)
   assert decode_sanskrit99("krIz pZyem prZzt< sma>") == "करीश पश्येम परश्शतं समाः"
@@ -573,8 +573,8 @@ def test_adhawin_mylai_sri_shusha_and_sanskritnew():
 
 
 def test_tm_tt_bamini_vanavil_suntommy_and_tscii_tamil():
-  from indic_transliteration.font_converter._common import matches_font_family
-  from indic_transliteration.font_converter.tamil import (
+  from indic_transliteration.font_converter import matches_font_family
+  from indic_transliteration.font_converter import (
     BAMINI_FONT_FAMILIES,
     SUNTOMMY_FONT_FAMILIES,
     TAM_FONT_FAMILIES,

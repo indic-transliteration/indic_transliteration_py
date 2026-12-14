@@ -1,7 +1,6 @@
 import os.path
 
-from indic_transliteration.font_converter import Converter
-from indic_transliteration.font_converter.dv_tt import decode_dv_tt
+from indic_transliteration.font_converter import Converter, decode_dv_tt
 
 
 class DVTTVedicConverter(Converter):

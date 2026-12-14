@@ -5,36 +5,18 @@ from __future__ import annotations
 import re
 from typing import Dict, List, Optional, Tuple
 
-from indic_transliteration import _core
-from indic_transliteration.font_converter import Converter
-from indic_transliteration.font_converter._common import _CONSTS
+from indic_transliteration.font_converter import (
+  ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP,
+  Converter,
+  decode_arial_unicode_devanagari,
+  decode_devanagari_visual,
+  find_system_font,
+  normalize_font_family,
+  strip_subset_prefix,
+)
 
 _REPH_SENTINEL = "\ue000"
 _VATTU_SENTINEL = "\ue001"
-ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP: Dict[str, str] = dict(_CONSTS["ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP"])
-
-
-def strip_subset_prefix(font_name: str) -> str:
-  return _core.fc_strip_subset_prefix(font_name)
-
-
-def normalize_font_family(font_name: str) -> str:
-  return _core.fc_normalize_font_family(font_name)
-
-
-def find_system_font(
-  font_name: str,
-  extra_dirs: Tuple[str, ...] = (),
-) -> Optional[str]:
-  return _core.fc_find_system_font(font_name, list(extra_dirs))
-
-
-def decode_devanagari_visual(text: str, pua_map: Optional[Dict[str, str]] = None) -> str:
-  return _core.fc_decode_devanagari_visual(text, pua_map)
-
-
-def decode_arial_unicode_devanagari(text: str) -> str:
-  return _core.fc_decode_arial_unicode_devanagari(text)
 
 
 def flattened_glyf_signature(tt, glyph_name: str) -> Optional[Tuple]:

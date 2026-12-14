@@ -1,5 +1,4 @@
 # Brahmi schemes — Python shell over indic_transliteration._core (Rust).
-from functools import reduce
 import logging
 import sys
 
@@ -26,95 +25,20 @@ class BrahmicScheme(Scheme):
       self.long_vowel_marks = [self.vowel_to_mark_map[x] for x in self.long_vowels if x in self.vowel_to_mark_map]
 
   def do_vyanjana_svara_join(self, vyanjanaanta, svaraadi):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_do_vyanjana_svara_join(vyanjanaanta, svaraadi)
-    if regex.match("|".join(self['vowels'].values()) + ".*", svaraadi):
-      remainder = svaraadi[1:] if len(svaraadi) > 1 else ""
-      return vyanjanaanta[:-1] + self.vowel_to_mark_map.get(svaraadi[0], "") + remainder
-    raise ValueError(svaraadi + " is not svaraadi.")
+    return _core.brahmic_do_vyanjana_svara_join(self.name, vyanjanaanta, svaraadi)
 
   def split_vyanjanas_and_svaras(self, text, skip_pattern=r"\+\+\+\(.+?\)\+\+\+"):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_split_vyanjanas_and_svaras(text, skip_pattern)
-    if skip_pattern is not None:
-      segments = regex.split(rf"({skip_pattern})", text)
-      if len(segments) > 1:
-        letters = []
-        for segment in segments:
-          if regex.match(skip_pattern, segment):
-            letters.append(segment)
-          else:
-            letters.extend(self.split_vyanjanas_and_svaras(text=segment, skip_pattern=None))
-        return letters
-
-    def _yogavaaha_accent_match(letter):
-      return (letter in self["yogavaahas"].values()
-              or letter in self.get("accents", {}).values()
-              or regex.match(self.YOGAVAAHAS, letter)
-              or regex.match(self.ACCENTS, letter) is not None
-              or letter in self.get("candra", {}).values())
-
-    letters = []
-    for letter in text:
-      if letter in self.mark_to_vowel_map:
-        if letters:
-          letters[-1] += self["virama"]["्"]
-        letters.append(self.mark_to_vowel_map[letter])
-      elif _yogavaaha_accent_match(letter) or letter in self["virama"].values():
-        if letters:
-          letters[-1] += letter
-        else:
-          letters.append(letter)
-      else:
-        letters.append(letter)
-
-    out_letters = []
-    for letter in letters:
-      if letter in self["consonants"].values() or letter in self.get("extra_consonants", {}).values():
-        out_letters.append(letter + self["virama"]["्"])
-        out_letters.append(self["vowels"]["अ"])
-      elif _yogavaaha_accent_match(letter) or regex.match(".*" + self["virama"]["्"] + self["yogavaahas"]["ँ"], letter) is not None:
-        if out_letters:
-          out_letters[-1] += letter
-        else:
-          out_letters.append(letter)
-      elif (letter[0] in self["consonants"].values() or letter[0] in self.get("extra_consonants", {}).values()) and (_yogavaaha_accent_match(letter[1]) or _yogavaaha_accent_match(letter[-1])) and letter[-2:] != self["virama"]["्"] + self["yogavaahas"]["ँ"]:
-        out_letters.append(letter[0] + self["virama"]["्"])
-        out_letters.append(self["vowels"]["अ"] + letter[1:])
-      else:
-        out_letters.append(letter)
-    return out_letters
+    return _core.brahmic_split_vyanjanas_and_svaras(self.name, text, skip_pattern)
 
   def get_adjacent_syllable_index(self, start_index, letters, direction, pauses_pattern):
-    if self.name == DEVANAGARI and not self._dirty:
-      pat = pauses_pattern.pattern if hasattr(pauses_pattern, "pattern") else pauses_pattern
-      return _core.dev_get_adjacent_syllable_index(start_index, letters, direction, pat)
-    if isinstance(pauses_pattern, str):
-      pauses_pattern = regex.compile(pauses_pattern)
-    current_index = start_index + direction
-    while 0 <= current_index < len(letters):
-      if pauses_pattern.fullmatch(letters[current_index]):
-        return None
-      elif letters[current_index][0] in self["vowels"].values():
-        return current_index
-      current_index += direction
-    return None
+    pat = pauses_pattern.pattern if hasattr(pauses_pattern, "pattern") else pauses_pattern
+    return _core.brahmic_get_adjacent_syllable_index(self.name, start_index, letters, direction, pat)
 
   def get_consonant_letters(self, text):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_get_consonant_letters(text)
-    letters = self.split_vyanjanas_and_svaras(text)
-    return [letter.replace(self["virama"]["्"], "") for letter in letters if letter.replace(self["virama"]["्"], "") in self["consonants"].values()]
+    return _core.brahmic_get_consonant_letters(self.name, text)
 
   def join_post_viraama(self, text):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_join_post_viraama(text)
-    VIRAMA = self["virama"]["्"]
-    text_out = text
-    for match in regex.finditer(rf"(.{VIRAMA})[\s-]*(\S)", text_out, overlapped=True):
-      text_out = text_out.replace(match.group(), self.join_strings([match.group(1), match.group(2)]))
-    text_out = regex.sub(r"[\s-]*ऽ", "ऽ", text_out)
-    return regex.sub("-", "", text_out)
+    return _core.brahmic_join_post_viraama(self.name, text)
 
   def sandhi_sanskrit(self, str1, str2):
     try:
@@ -130,59 +54,40 @@ class BrahmicScheme(Scheme):
       return [str1 + str2]
 
   def join_strings(self, strings, do_sandhi=False):
-    if self.name == DEVANAGARI and not self._dirty and not do_sandhi:
-      return _core.dev_join_strings(strings)
+    if not do_sandhi:
+      return _core.brahmic_join_strings(self.name, strings)
     out_text = ""
     for letter in strings:
       if letter[0] in self["vowels"].values() and out_text.endswith(self["virama"]["्"]):
         out_text = out_text[:-1] + self.vowel_to_mark_map.get(letter[0], "")
         if len(letter) > 1:
           out_text += letter[1:]
-      elif do_sandhi and out_text:
+      elif out_text:
         out_text = self.sandhi_sanskrit(out_text, letter)[0]
       else:
         out_text += letter
     return out_text
 
   def get_numerals(self):
-    dev_numerals = "० १ २ ३ ४ ५ ६ ७ ८ ९".split()
-    return [self["symbols"][x] for x in dev_numerals]
+    return _core.brahmic_get_numerals(self.name)
 
   def apply_roman_numerals(self, in_string):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_apply_roman_numerals(in_string)
-    out_string = in_string
-    for numeral, native_numeral in enumerate(self.get_numerals()):
-      out_string = out_string.replace(str(native_numeral), str(numeral))
-    return out_string
+    return _core.brahmic_apply_roman_numerals(self.name, in_string)
 
   def remove_svaras(self, in_string):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_remove_svaras(in_string)
-    SVARAS = r"[\u1CD0-\u1CE8\u1CF9\u1CFA\uA8E0-\uA8F1\u0951-\u0954\u0957]"
-    out_string = regex.sub(f"[१३]{SVARAS}+", "", in_string)
-    out_string = regex.sub(SVARAS, "", out_string)
-    return out_string.replace("ꣳ", "ं")
+    return _core.dev_remove_svaras(in_string)
 
   def remove_punctuation(self, in_string):
     return _core.dev_remove_punctuation(in_string)
 
   def remove_numerals(self, in_string):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_remove_numerals(in_string)
-    return regex.sub(r"[%s\d]" % "".join(self.get_numerals()), "", in_string)
+    return _core.brahmic_remove_numerals(self.name, in_string)
 
   def dot_for_numeric_ids(self, in_string):
-    if self.name == DEVANAGARI and not self._dirty:
-      return _core.dev_dot_for_numeric_ids(in_string)
-    pat = r"[%s\d]" % "".join(self.get_numerals())
-    return regex.sub(r"(%s)।(?=%s)" % (pat, pat), "\\1.", in_string)
+    return _core.brahmic_dot_for_numeric_ids(self.name, in_string)
 
   def get_letters(self):
-    return (list(self["vowels"].values()) + list(self["consonants"].values())
-            + list(self["vowel_marks"].values()) + list(self["yogavaahas"].values())
-            + list(self["virama"].values()) + list(self["extra_consonants"].values())
-            + [self["symbols"]["ॐ"]] + reduce(lambda x, y: x + y, list(self["alternates"].values())))
+    return _core.brahmic_get_letters(self.name)
 
 
 class DevanagariScheme(BrahmicScheme):
@@ -221,17 +126,7 @@ class DevanagariScheme(BrahmicScheme):
     return _core.force_lazy_anusvaara(DEVANAGARI, data_in)
 
   def fix_numbered_vargiiya_vyanjanas(self, data_in):
-    data_out = data_in
-    superscripts = "¹²³⁴⁵"
-    VIRAMA = self["virama"]["्"]
-    for index, superscript in enumerate(superscripts):
-      data_out = regex.sub(rf"ग(?=[{VIRAMA}{self.PATTERN_DEPENDENT_VOWEL}]?{superscript})", "क", data_out)
-      data_out = regex.sub(rf"ज(?=[{VIRAMA}{self.PATTERN_DEPENDENT_VOWEL}]?{superscript})", "च", data_out)
-      data_out = regex.sub(rf"ड(?=[{VIRAMA}{self.PATTERN_DEPENDENT_VOWEL}]?{superscript})", "ट", data_out)
-      data_out = regex.sub(rf"द(?=[{VIRAMA}{self.PATTERN_DEPENDENT_VOWEL}]?{superscript})", "त", data_out)
-      data_out = regex.sub(rf"ब(?=[{VIRAMA}{self.PATTERN_DEPENDENT_VOWEL}]?{superscript})", "प", data_out)
-      data_out = regex.sub(fr"([कचटतप])([{VIRAMA}{self.PATTERN_DEPENDENT_VOWEL}]?){superscript}", lambda x: chr(ord(x.group(1)) + index) + x.group(2), data_out)
-    return data_out
+    return _core.dev_fix_numbered_vargiiya_vyanjanas(data_in)
 
   def redo_upapada_sandhis(self, text, level="svara"):
     import tqdm

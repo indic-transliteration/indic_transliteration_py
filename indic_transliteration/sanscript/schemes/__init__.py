@@ -16,7 +16,6 @@ _compiled_regexes = {}
 
 
 def compiled_regex(pattern):
-  """Return `pattern` compiled with the `regex` module, compiling it only once."""
   compiled = _compiled_regexes.get(pattern)
   if compiled is None:
     compiled = _compiled_regexes[pattern] = regex.compile(pattern)
@@ -29,9 +28,27 @@ def _as_list(value):
   return [value]
 
 
+class _TrackingList(list):
+  __slots__ = ("_parent",)
+
+  def __init__(self, parent, items):
+    super().__init__(items)
+    self._parent = parent
+
+  def append(self, item):
+    self._parent._dirty = True
+    super().append(item)
+
+  def extend(self, iterable):
+    self._parent._dirty = True
+    super().extend(iterable)
+
+  def __setitem__(self, idx, val):
+    self._parent._dirty = True
+    super().__setitem__(idx, val)
+
+
 class _TrackingDict(dict):
-  """Inner group dict whose mutations mark its parent Scheme dirty so
-  custom/mutated schemes route through Rust's dynamic SchemeDef path."""
   __slots__ = ("_parent",)
 
   def __init__(self, parent, mapping):
@@ -68,33 +85,8 @@ class _TrackingDict(dict):
     super().clear()
 
 
-class _TrackingList(list):
-  __slots__ = ("_parent",)
-
-  def __init__(self, parent, items):
-    super().__init__(items)
-    self._parent = parent
-
-  def append(self, item):
-    self._parent._dirty = True
-    super().append(item)
-
-  def extend(self, iterable):
-    self._parent._dirty = True
-    super().extend(iterable)
-
-  def __setitem__(self, idx, val):
-    self._parent._dirty = True
-    super().__setitem__(idx, val)
-
-
 class Scheme(dict):
-  """Represents all of the data associated with a given scheme.
-
-  Backed by the compiled-in Rust `SchemeDef` data; mutating the dict
-  marks `_dirty = True` so transliteration falls back to constructing a
-  custom Rust `SchemeDef` from the mutated dict.
-  """
+  """Scheme wrapper backed by the `sanscript` Rust crate (`_core`)."""
 
   def __init__(self, data=None, is_roman=True, name=None, _builtin=False):
     wrapped = {}
@@ -131,6 +123,8 @@ class Scheme(dict):
     super().update(*args, **kwargs)
 
   def apply_shortcuts(self, data_in):
+    if self.name and not self._dirty:
+      return _core.apply_shortcuts(self.name, data_in)
     if "shortcuts" in self:
       for key, shortcut in self["shortcuts"].items():
         for alt in _as_list(shortcut):
@@ -140,6 +134,8 @@ class Scheme(dict):
     return data_in
 
   def unapply_shortcuts(self, data_in):
+    if self.name and not self._dirty:
+      return _core.unapply_shortcuts(self.name, data_in)
     if "shortcuts" in self:
       for key, shortcut in self["shortcuts"].items():
         for alt in _as_list(shortcut):
@@ -175,35 +171,9 @@ class Scheme(dict):
     return sanscript.transliterate(data=data_out, _from=sanscript.DEVANAGARI, _to=self.name)
 
   def approximate_visargas(self, data, mode=VisargaApproximation.H):
-    from indic_transliteration import sanscript
-    if mode == VisargaApproximation.AHA:
-      replacements = [("आः", "आह"),
-                      ("इः", "इहि"),
-                      ("ईः", "ईहि"),
-                      ("उः", "उहु"),
-                      ("ऊः", "ऊहु"),
-                      ("ॠः", "ॠहि"),
-                      ("एः", "एहे"),
-                      ("ऐः", "एहि"),
-                      ("ओः", "ओहो"),
-                      ("औः", "औहु"),
-                      ("अः", "अह"),
-                      ]
-      data_out = sanscript.transliterate(data=data, _from=self.name, _to=sanscript.DEVANAGARI)
-      for old, new in replacements:
-        data_out = data_out.replace(old, new)
-        if not old.startswith("अ"):
-          old_mark = sanscript.SCHEMES[sanscript.DEVANAGARI].vowel_to_mark_map[old[0]]
-          data_out = data_out.replace(old.replace(old[0], old_mark), new.replace(old[0], old_mark))
-      data_out = data_out.replace("ः", "ह")
-      data_out = sanscript.transliterate(data=data_out, _from=sanscript.DEVANAGARI, _to=self.name)
-      return data_out
-    elif mode == VisargaApproximation.H:
-      return data.replace(self["yogavaahas"]["ः"], self["consonants"]["ह"] + self["virama"]["्"])
-    elif mode is None:
-      return data
-    else:
-      raise NotImplementedError()
+    if self.name and not self._dirty and (mode is None or mode in (VisargaApproximation.AHA, VisargaApproximation.H)):
+      return _core.approximate_visargas(self.name, data, None if mode is None else int(mode))
+    raise NotImplementedError()
 
   def replace_terminal_anusvaara(self, data_in):
     if self.name and not self._dirty:
@@ -224,5 +194,4 @@ class Scheme(dict):
     return sanscript.transliterate(data=data_out, _from=sanscript.DEVANAGARI, _to=self.name)
 
   def from_devanagari(self, data):
-    from indic_transliteration import sanscript
-    return sanscript.transliterate(data=data, _from=sanscript.DEVANAGARI, _to=self.name)
+    return _core.transliterate_named(data, "devanagari", self.name)

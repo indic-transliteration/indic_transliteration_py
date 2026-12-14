@@ -4,8 +4,8 @@ build-backend = "maturin"
 
 [project]
 name = "indic_transliteration"
-version = "2.4.0"
-description = "Transliteration tools to convert text in one indic script encoding to another (Rust core via sanscript, Python shell)."
+version = "2.5.0"
+description = "Transliteration and legacy font conversion tools (Rust cores via sanscript & font_converter, Python shell)."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
@@ -32,8 +32,6 @@ classifiers = [
 dependencies = [
   "regex",
   "typer",
-  "toml",
-  "roman",
   "tqdm",
 ]
 
@@ -62,6 +60,5 @@ module-name = "indic_transliteration._core"
 include = [
   "LICENSE.txt",
   "indic_transliteration/sanscript/schemes/data/**/*",
-  "indic_transliteration/font_converter/data/**/*",
 ]
 features = []

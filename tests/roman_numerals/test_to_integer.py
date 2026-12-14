@@ -5,9 +5,7 @@ Test conversion from integer to Roman numeral
 from typing import Any
 
 import pytest
-from roman import InvalidRomanNumeralError
-
-from indic_transliteration.roman_numerals import convert_to_integer
+from indic_transliteration.roman_numerals import InvalidRomanNumeralError, convert_to_integer
 
 from .parameters import LOWERCASE_PARAMETERS, STANDARD_PARAMETERS
 

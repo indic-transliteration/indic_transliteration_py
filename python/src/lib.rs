@@ -21,9 +21,9 @@ use sanscript::{
     get_standard_form as core_get_standard_form, join_post_viraama_for_scheme_name,
     join_strings_for_scheme_name, mark_off_non_indic_in_line as core_mark_off_non_indic,
     optitrans_to_lay_indian as core_optitrans_to_lay, remove_numerals_for_scheme_name,
-    scheme_by_name, split_vyanjanas_and_svaras_for_scheme_name, transliterate_named_with_options,
-    transliterate_with_options, unapply_shortcuts_for_scheme, SchemeDef, TransliterateOptions,
-    VisargaApproximation,
+    scheme_by_name, split_vyanjanas_and_svaras_for_scheme_name, tamil,
+    transliterate_named_with_options, transliterate_with_options, unapply_shortcuts_for_scheme,
+    SchemeDef, TransliterateOptions, VisargaApproximation,
 };
 
 fn scheme_def_from_py(
@@ -672,6 +672,44 @@ fn tt_fix_naive_ta_transliterations(text: &str) -> String {
     extras::tamil_tools::fix_naive_ta_transliterations(text)
 }
 
+#[pyfunction]
+fn tamil_fix_mistransliterations(text: &str) -> String {
+    tamil::fix_mistransliterations(text)
+}
+
+#[pyfunction]
+#[pyo3(signature = (text, dest_script="DEVANAGARI", pre_options=None, source_script="TAMIL", preserve_alveolar_na_ra=true, apply_helper_postprocess=true))]
+fn tamil_transliterate(
+    text: &str,
+    dest_script: &str,
+    pre_options: Option<Vec<String>>,
+    source_script: &str,
+    preserve_alveolar_na_ra: bool,
+    apply_helper_postprocess: bool,
+) -> PyResult<String> {
+    let pre = pre_options.unwrap_or_else(|| vec!["TamilTranscribe".to_string()]);
+    let mode = if pre.iter().any(|o| o.eq_ignore_ascii_case("TamilTranscribeDialect")) {
+        tamil::TamilTranscribeMode::TranscribeDialect
+    } else if pre.iter().any(|o| o.eq_ignore_ascii_case("TamilTranscribe")) {
+        tamil::TamilTranscribeMode::Transcribe
+    } else {
+        tamil::TamilTranscribeMode::Raw
+    };
+    let opts = tamil::TamilTransliterateOptions {
+        source_script: source_script.to_string(),
+        dest_script: dest_script.to_string(),
+        mode,
+        preserve_alveolar_na_ra,
+        apply_helper_postprocess,
+    };
+    tamil::transliterate_tamil_with_options(text, &opts).map_err(PyValueError::new_err)
+}
+
+#[pyfunction]
+fn tamil_manipravaalify(text: &str) -> String {
+    tamil::manipravaalify(text)
+}
+
 // ---- font_converter bindings ----
 
 fn tuple_of<'py>(py: Python<'py>, items: &[&str]) -> Bound<'py, PyTuple> {
@@ -1048,6 +1086,9 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(tt_harden, m)?)?;
     m.add_function(wrap_pyfunction!(tt_set_tamil_soft_consonants, m)?)?;
     m.add_function(wrap_pyfunction!(tt_fix_naive_ta_transliterations, m)?)?;
+    m.add_function(wrap_pyfunction!(tamil_fix_mistransliterations, m)?)?;
+    m.add_function(wrap_pyfunction!(tamil_transliterate, m)?)?;
+    m.add_function(wrap_pyfunction!(tamil_manipravaalify, m)?)?;
     // font_converter
     m.add_function(wrap_pyfunction!(fc_constants, m)?)?;
     m.add_function(wrap_pyfunction!(fc_matches_font_family, m)?)?;

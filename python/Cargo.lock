@@ -150,9 +150,9 @@ dependencies = [
 
 [[package]]
 name = "sanscript"
-version = "0.3.1"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1334f6fbc67f47c5b903e19f9246e41da1f369a800e9c106600d8e7149c792a0"
+checksum = "a0e24fbd98a6321059cb62c8bc2cb9a41282fae4ea5ccdada4f38ccbeddb3ea5"
 dependencies = [
  "toml",
 ]

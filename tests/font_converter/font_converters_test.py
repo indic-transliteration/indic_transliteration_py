@@ -571,7 +571,8 @@ def test_adhawin_mylai_sri_shusha_and_sanskritnew():
   assert AdhawinTamilConverter().convert("ó¡\u0304½²!") == "அழகனே!"
   assert decode_adhawin_tamil("õÛ\u0308§Ôì½èÅ") == "இந்திரனோடு"
 
-  assert decode_mylai_sri_tamil("!mEt rama{jay nm@") == "ஸ்ரீமதே ராமாநுஜாய நம:"
+  assert decode_mylai_sri_tamil("!mEt ramaNjay nm@") == "ஸ்ரீமதே ராமாநுஜாய நம:"
+  assert decode_mylai_sri_tamil("'[f{mf") == "என்னும்"
   assert MylaiSriConverter().convert("tiRpfpa]azfvarf tiRvFkEq cr]mf") == "திருப்பாணாழ்வார் திருவடிகளே சரணம்"
   assert decode_mylai_sri_tamil("SfElxymk ckfrvaftfti `sfEtakatfvai") == "ஶ்லேஷயமக சக்ரவர்த்தி அஸ்தோகாத்வரி"
 

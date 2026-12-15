@@ -4,10 +4,10 @@ build-backend = "maturin"
 
 [project]
 name = "indic_transliteration"
-version = "2.7.3"
+version = "2.7.4"
 description = "Transliteration and legacy font conversion tools (Rust cores via sanscript & font_converter, Python shell)."
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Sanskrit programmers", email = "sanskrit-programmers@googlegroups.com" }]
 keywords = [

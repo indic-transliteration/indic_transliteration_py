@@ -766,6 +766,7 @@ fn fc_constants<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
     out.set_item("BAMINI_FONT_FAMILIES", tuple_of(py, font_converter::BAMINI_FONT_FAMILIES))?;
     out.set_item("VANAVIL_FONT_FAMILIES", tuple_of(py, font_converter::VANAVIL_FONT_FAMILIES))?;
     out.set_item("SUNTOMMY_FONT_FAMILIES", tuple_of(py, font_converter::SUNTOMMY_FONT_FAMILIES))?;
+    out.set_item("SHREE_TAM_FONT_FAMILIES", tuple_of(py, font_converter::SHREE_TAM_FONT_FAMILIES))?;
     out.set_item("TAM_CHAR_MAP", dict_of(py, font_converter::TAM_CHAR_MAP)?)?;
     out.set_item("INAI_BASE_CHAR_MAP", dict_of(py, font_converter::INAI_BASE_CHAR_MAP)?)?;
     out.set_item("INAI_CID_CHAR_MAP", dict_of(py, font_converter::INAI_CID_CHAR_MAP)?)?;
@@ -776,6 +777,7 @@ fn fc_constants<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
     out.set_item("BAMINI_CHAR_MAP", dict_of(py, font_converter::BAMINI_CHAR_MAP)?)?;
     out.set_item("VANAVIL_CHAR_MAP", dict_of(py, font_converter::VANAVIL_CHAR_MAP)?)?;
     out.set_item("SUNTOMMY_CHAR_MAP", dict_of(py, font_converter::SUNTOMMY_CHAR_MAP)?)?;
+    out.set_item("SHREE_TAM_CHAR_MAP", dict_of(py, font_converter::SHREE_TAM_CHAR_MAP)?)?;
     out.set_item("EGRANTAMIL_GLYPH_NAME_MAP", dict_of(py, font_converter::EGRANTAMIL_GLYPH_NAME_MAP)?)?;
     out.set_item("LATHA_GLYPH_NAME_MAP", dict_of(py, font_converter::LATHA_GLYPH_NAME_MAP)?)?;
     out.set_item("LATHA_PDF_LIGATURE_MAP", dict_of(py, font_converter::LATHA_PDF_LIGATURE_MAP)?)?;
@@ -990,6 +992,11 @@ fn fc_decode_suntommy_tamil(text: &str) -> String {
 }
 
 #[pyfunction]
+fn fc_decode_shree_tam_tamil(text: &str) -> String {
+    font_converter::decode_shree_tam_tamil(text)
+}
+
+#[pyfunction]
 fn fc_strip_subset_prefix(font_name: &str) -> &str {
     font_converter::strip_subset_prefix(font_name)
 }
@@ -1129,6 +1136,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fc_decode_bamini_tamil, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_vanavil_tamil, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_suntommy_tamil, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_decode_shree_tam_tamil, m)?)?;
     m.add_function(wrap_pyfunction!(fc_strip_subset_prefix, m)?)?;
     m.add_function(wrap_pyfunction!(fc_normalize_font_family, m)?)?;
     m.add_function(wrap_pyfunction!(fc_find_system_font, m)?)?;

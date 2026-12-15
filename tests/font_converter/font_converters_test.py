@@ -222,6 +222,14 @@ def test_shree_dev7_converter():
   assert conv.convert("d¡^d H$mo-Am°nao{Q>d") == "वैभव को-ऑपरेटिव"
   assert decode_shree_dev7("123", convert_digits=True) == "१२३"
   assert decode_shree_dev7("123", convert_digits=False) == "123"
+  assert conv.convert("bÈz> JÉ>o BÝâboÄOm BÝâbwEÄOm èhñd mÖþø") == "लड्डू गड्ढे इन्फ्लेञ्जा इन्फ्लुएञ्जा ह्रस्व ाद्गुह्य"
+
+
+def test_shree_tam_and_tamil_visual_normalization():
+  from indic_transliteration.font_converter import decode_shree_tam_tamil, reorder_tamil_visual
+
+  assert decode_shree_tam_tamil("ö£õ¸ÍhUP® Az¯õ¯® ‚ ƒ † ‡†ú") == "பொருளடக்கம் அத்யாயம் ஶீ ஶ் ஶ ஶிஶு"
+  assert reorder_tamil_visual("ெபாிதும்") == "பெரிதும்"
 
 
 def test_aps_dv_converter():

@@ -49,6 +49,7 @@ TM_TT_FONT_FAMILIES = _CONSTS["TM_TT_FONT_FAMILIES"]
 BAMINI_FONT_FAMILIES = _CONSTS["BAMINI_FONT_FAMILIES"]
 VANAVIL_FONT_FAMILIES = _CONSTS["VANAVIL_FONT_FAMILIES"]
 SUNTOMMY_FONT_FAMILIES = _CONSTS["SUNTOMMY_FONT_FAMILIES"]
+SHREE_TAM_FONT_FAMILIES = _CONSTS["SHREE_TAM_FONT_FAMILIES"]
 TAM_CHAR_MAP = _CONSTS["TAM_CHAR_MAP"]
 INAI_BASE_CHAR_MAP = _CONSTS["INAI_BASE_CHAR_MAP"]
 INAI_CID_CHAR_MAP = _CONSTS["INAI_CID_CHAR_MAP"]
@@ -59,6 +60,7 @@ TM_TT_CHAR_MAP = _CONSTS["TM_TT_CHAR_MAP"]
 BAMINI_CHAR_MAP = _CONSTS["BAMINI_CHAR_MAP"]
 VANAVIL_CHAR_MAP = _CONSTS["VANAVIL_CHAR_MAP"]
 SUNTOMMY_CHAR_MAP = _CONSTS["SUNTOMMY_CHAR_MAP"]
+SHREE_TAM_CHAR_MAP = _CONSTS["SHREE_TAM_CHAR_MAP"]
 EGRANTAMIL_GLYPH_NAME_MAP = _CONSTS["EGRANTAMIL_GLYPH_NAME_MAP"]
 LATHA_GLYPH_NAME_MAP = _CONSTS["LATHA_GLYPH_NAME_MAP"]
 LATHA_PDF_LIGATURE_MAP = _CONSTS["LATHA_PDF_LIGATURE_MAP"]
@@ -250,6 +252,10 @@ def decode_suntommy_tamil(text: str) -> str:
   return _core.fc_decode_suntommy_tamil(text)
 
 
+def decode_shree_tam_tamil(text: str) -> str:
+  return _core.fc_decode_shree_tam_tamil(text)
+
+
 def strip_subset_prefix(font_name: str) -> str:
   return _core.fc_strip_subset_prefix(font_name)
 
@@ -412,3 +418,8 @@ class VanavilTamilConverter(Converter):
 class SunTommyTamilConverter(Converter):
   def convert(self, text: str) -> str:
     return decode_suntommy_tamil(text)
+
+
+class ShreeTamTamilConverter(Converter):
+  def convert(self, text: str) -> str:
+    return decode_shree_tam_tamil(text)

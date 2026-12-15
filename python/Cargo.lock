@@ -10,9 +10,9 @@ checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
 name = "font_converter"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8415b12173d47660b5ff7876bc3f348b7f2938dd9d75a094304412c6be1cdeb"
+checksum = "bd6bc9358d1f6a54ff0a5752238664c4aed8b9d7535de01d91964d17fa88c789"
 dependencies = [
  "toml",
  "unicode-normalization",

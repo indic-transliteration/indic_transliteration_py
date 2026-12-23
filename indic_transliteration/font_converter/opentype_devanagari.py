@@ -248,9 +248,14 @@ def build_opentype_devanagari_gid_map(
   tt_or_path,
   extra_gid_map: Optional[Dict[int, str]] = None,
 ) -> Dict[int, str]:
-  from fontTools.ttLib import TTFont
-
-  tt = tt_or_path if isinstance(tt_or_path, TTFont) else TTFont(tt_or_path)
+  if isinstance(tt_or_path, (str, bytes)) or hasattr(tt_or_path, "__fspath__"):
+    from indic_transliteration import _core
+    import os
+    return _core.fc_build_opentype_devanagari_gid_map(
+      os.fspath(tt_or_path),
+      extra_gid_map=dict(extra_gid_map) if extra_gid_map else None,
+    )
+  tt = tt_or_path
   g2u = _build_gsub_glyph_to_unicode(tt, extra_gid_map=extra_gid_map)
   return {
     gid: g2u[gn]
@@ -274,17 +279,9 @@ def build_opentype_devanagari_glyph_map(font_path: str) -> Tuple[Dict[str, str],
 
 
 def build_opentype_devanagari_pua_map(font_path: str) -> Dict[str, str]:
-  from fontTools.ttLib import TTFont
-
-  tt = TTFont(font_path)
-  cmap = tt.getBestCmap() or {}
-  g2u = _build_gsub_glyph_to_unicode(tt)
-
-  return {
-    chr(cp): g2u[gn]
-    for cp, gn in cmap.items()
-    if 0xE000 <= cp <= 0xF8FF and gn in g2u
-  }
+  from indic_transliteration import _core
+  import os
+  return _core.fc_build_opentype_devanagari_pua_map(os.fspath(font_path))
 
 
 class OpenTypeDevanagariConverter(Converter):

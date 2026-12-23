@@ -430,8 +430,20 @@ fn dev_remove_svaras(in_string: &str) -> String {
 }
 
 #[pyfunction]
+fn brahmic_remove_svaras(scheme_name: &str, in_string: &str) -> PyResult<String> {
+    brahmic::remove_svaras_for_scheme_name(scheme_name, in_string)
+        .ok_or_else(|| PyKeyError::new_err(format!("Unknown scheme: {scheme_name}")))
+}
+
+#[pyfunction]
 fn dev_remove_punctuation(in_string: &str) -> String {
     brahmic::remove_punctuation(in_string)
+}
+
+#[pyfunction]
+fn brahmic_remove_punctuation(scheme_name: &str, in_string: &str) -> PyResult<String> {
+    brahmic::remove_punctuation_for_scheme_name(scheme_name, in_string)
+        .ok_or_else(|| PyKeyError::new_err(format!("Unknown scheme: {scheme_name}")))
 }
 
 #[pyfunction]
@@ -708,6 +720,18 @@ fn tamil_transliterate(
 #[pyfunction]
 fn tamil_manipravaalify(text: &str) -> String {
     tamil::manipravaalify(text)
+}
+
+#[pyfunction]
+fn tamil_transliterate_subscripted(text: &str, dest_script: &str) -> PyResult<String> {
+    tamil::transliterate_tamil_subscripted(text, dest_script)
+        .ok_or_else(|| PyKeyError::new_err(format!("Unknown scheme: {dest_script}")))
+}
+
+#[pyfunction]
+fn tamil_transliterate_superscripted(text: &str, dest_script: &str) -> PyResult<String> {
+    tamil::transliterate_tamil_superscripted(text, dest_script)
+        .ok_or_else(|| PyKeyError::new_err(format!("Unknown scheme: {dest_script}")))
 }
 
 // ---- font_converter bindings ----
@@ -1029,6 +1053,62 @@ fn fc_decode_arial_unicode_devanagari(text: &str) -> String {
     font_converter::decode_arial_unicode_devanagari(text)
 }
 
+#[pyfunction]
+fn fc_decode_adobe_uni_glyph_name(glyph_name: &str) -> Option<String> {
+    font_converter::decode_adobe_uni_glyph_name(glyph_name)
+}
+
+#[pyfunction]
+fn fc_parse_glyph_id_name(glyph_name: &str) -> Option<u16> {
+    font_converter::parse_glyph_id_name(glyph_name)
+}
+
+#[pyfunction]
+#[pyo3(signature = (font_name, text, flags=0))]
+fn fc_decode_known_font_text(font_name: &str, text: &str, flags: i32) -> Option<String> {
+    font_converter::decode_known_font_text(font_name, text, flags)
+}
+
+#[pyfunction]
+#[pyo3(signature = (rtf, unshift_tj_offset=true, unshift_font_enc_diff_offset=true, page_break="\n\n"))]
+fn fc_decode_rtf(
+    rtf: &str,
+    unshift_tj_offset: bool,
+    unshift_font_enc_diff_offset: bool,
+    page_break: &str,
+) -> String {
+    let opts = font_converter::RtfDecodeOptions {
+        unshift_tj_offset,
+        unshift_font_enc_diff_offset,
+        page_break: page_break.to_string(),
+    };
+    font_converter::decode_rtf(rtf, &opts)
+}
+
+#[pyfunction]
+#[pyo3(signature = (font_path, extra_gid_map=None))]
+fn fc_build_opentype_devanagari_gid_map(
+    font_path: &str,
+    extra_gid_map: Option<HashMap<u16, String>>,
+) -> PyResult<HashMap<u16, String>> {
+    let bytes = std::fs::read(font_path)
+        .map_err(|e| PyValueError::new_err(format!("Failed reading {font_path}: {e}")))?;
+    Ok(font_converter::build_opentype_devanagari_gid_map(
+        &bytes,
+        extra_gid_map.as_ref(),
+    ))
+}
+
+#[pyfunction]
+fn fc_build_opentype_devanagari_pua_map(font_path: &str) -> PyResult<HashMap<String, String>> {
+    let bytes = std::fs::read(font_path)
+        .map_err(|e| PyValueError::new_err(format!("Failed reading {font_path}: {e}")))?;
+    Ok(font_converter::build_opentype_devanagari_pua_map(&bytes)
+        .into_iter()
+        .map(|(k, v)| (k.to_string(), v))
+        .collect())
+}
+
 #[pymodule]
 fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // sanscript
@@ -1062,7 +1142,9 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(brahmic_dot_for_numeric_ids, m)?)?;
     m.add_function(wrap_pyfunction!(brahmic_get_letters, m)?)?;
     m.add_function(wrap_pyfunction!(dev_remove_svaras, m)?)?;
+    m.add_function(wrap_pyfunction!(brahmic_remove_svaras, m)?)?;
     m.add_function(wrap_pyfunction!(dev_remove_punctuation, m)?)?;
+    m.add_function(wrap_pyfunction!(brahmic_remove_punctuation, m)?)?;
     m.add_function(wrap_pyfunction!(dev_fix_lazy_visarga, m)?)?;
     m.add_function(wrap_pyfunction!(dev_fix_numbered_vargiiya_vyanjanas, m)?)?;
     m.add_function(wrap_pyfunction!(fix_lazy_anusvaara, m)?)?;
@@ -1096,6 +1178,8 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(tamil_fix_mistransliterations, m)?)?;
     m.add_function(wrap_pyfunction!(tamil_transliterate, m)?)?;
     m.add_function(wrap_pyfunction!(tamil_manipravaalify, m)?)?;
+    m.add_function(wrap_pyfunction!(tamil_transliterate_subscripted, m)?)?;
+    m.add_function(wrap_pyfunction!(tamil_transliterate_superscripted, m)?)?;
     // font_converter
     m.add_function(wrap_pyfunction!(fc_constants, m)?)?;
     m.add_function(wrap_pyfunction!(fc_matches_font_family, m)?)?;
@@ -1142,5 +1226,11 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fc_find_system_font, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_devanagari_visual, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_arial_unicode_devanagari, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_decode_adobe_uni_glyph_name, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_parse_glyph_id_name, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_decode_known_font_text, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_decode_rtf, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_build_opentype_devanagari_gid_map, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_build_opentype_devanagari_pua_map, m)?)?;
     Ok(())
 }

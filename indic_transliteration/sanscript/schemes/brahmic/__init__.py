@@ -75,10 +75,10 @@ class BrahmicScheme(Scheme):
     return _core.brahmic_apply_roman_numerals(self.name, in_string)
 
   def remove_svaras(self, in_string):
-    return _core.dev_remove_svaras(in_string)
+    return _core.brahmic_remove_svaras(self.name, in_string)
 
   def remove_punctuation(self, in_string):
-    return _core.dev_remove_punctuation(in_string)
+    return _core.brahmic_remove_punctuation(self.name, in_string)
 
   def remove_numerals(self, in_string):
     return _core.brahmic_remove_numerals(self.name, in_string)
@@ -177,13 +177,11 @@ class DevanagariScheme(BrahmicScheme):
 class TamilScheme(BrahmicScheme):
   @classmethod
   def transliterate_subscripted(cls, text, _to):
-    from indic_transliteration import sanscript
-    return regex.sub(r"\S+[₂₃₄]\S*", lambda x: sanscript.transliterate(x.group(), _from=sanscript.TAMIL_SUB, _to=_to), text)
+    return _core.tamil_transliterate_subscripted(text, _to)
 
   @classmethod
   def transliterate_supercripted(cls, text, _to):
-    from indic_transliteration import sanscript
-    return regex.sub(r"\S+[²³⁴]\S*", lambda x: sanscript.transliterate(x, _from=sanscript.TAMIL_SUP, _to=_to), text)
+    return _core.tamil_transliterate_superscripted(text, _to)
 
 
 DEVANAGARI = 'devanagari'

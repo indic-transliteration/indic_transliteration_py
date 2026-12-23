@@ -10,8 +10,8 @@ crate-type = ["cdylib"]
 doc = false
 
 [dependencies]
-sanscript = "0.3.2"
-font_converter = "0.1.3"
+sanscript = "0.3.3"
+font_converter = "0.2.0"
 pyo3 = { version = "0.29", features = ["extension-module", "abi3-py310"] }
 
 [package.metadata.maturin]

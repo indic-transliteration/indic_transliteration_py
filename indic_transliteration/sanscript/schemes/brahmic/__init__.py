@@ -128,6 +128,13 @@ class DevanagariScheme(BrahmicScheme):
   def fix_numbered_vargiiya_vyanjanas(self, data_in):
     return _core.dev_fix_numbered_vargiiya_vyanjanas(data_in)
 
+  def delete_schwa(self, text):
+    """Apply Hindi schwa deletion (Ohala 1983): add virama where inherent 'a' is silent.
+
+    This is morphology-blind and must not be applied to Sanskrit text.
+    """
+    return _core.dev_delete_schwa(text)
+
   def redo_upapada_sandhis(self, text, level="svara"):
     import tqdm
     padas = regex.split(rf"([^{self.PATTERN_BASE_BLOCK}\-]+)", text)

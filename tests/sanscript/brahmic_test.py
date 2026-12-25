@@ -117,3 +117,23 @@ def test_inherent_vowel_of_target_scheme():
   assert sanscript.transliterate("കമല", sanscript.MALAYALAM, "cyrillic") == "камала"
   assert sanscript.transliterate("камала", "cyrillic", sanscript.DEVANAGARI) == "कमल"
   assert sanscript.transliterate("कमल", sanscript.DEVANAGARI, sanscript.IAST) == "kamala"
+
+
+def test_delete_schwa():
+  dev = sanscript.SCHEMES[sanscript.DEVANAGARI]
+  assert dev.delete_schwa("कमल") == "कमल्"
+  assert dev.delete_schwa("कदमताला") == "कदम्ताला"
+  assert dev.delete_schwa("नमकीन") == "नम्कीन्"
+  assert dev.delete_schwa("कमला") == "कम्ला"
+  assert dev.delete_schwa("हंस") == "हंस्"
+  assert dev.delete_schwa("लखनऊ") == "लख्नऊ"
+  for word in ["बालाजी", "न", "क्ष", "चन्द्र", "कमल्"]:
+    assert dev.delete_schwa(word) == word
+  assert dev.delete_schwa("राम कमल! 12") == "राम् कमल्! 12"
+  assert sanscript.transliterate(dev.delete_schwa("कदमताला"), sanscript.DEVANAGARI, sanscript.IAST) == "kadamtālā"
+  assert sanscript.transliterate(dev.delete_schwa("नमकीन"), sanscript.DEVANAGARI, sanscript.HK) == "namkIn"
+
+
+def test_accent_order_around_yogavaahas():
+  assert sanscript.transliterate("কং॑ নঃ॒", sanscript.BENGALI, sanscript.IAST) == "ka\u032dṃ na\u0331ḥ"
+  assert sanscript.transliterate("ka\u032dṃ na\u0331ḥ", sanscript.IAST, sanscript.BENGALI) == "কং॑ নঃ॒"

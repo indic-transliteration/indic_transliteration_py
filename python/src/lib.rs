@@ -11,6 +11,7 @@ use sanscript::{
     approximate_from_iso_urdu as core_approximate_from_iso_urdu,
     approximate_visargas_for_scheme_name, brahmic,
     capitalizable_get_standard_form as core_cap_standard_form, capitalizable_scheme_ids,
+    delete_schwa as core_delete_schwa,
     detect as core_detect, dev_vowel_to_mark, do_vyanjana_svara_join_for_scheme_name,
     dot_for_numeric_ids_for_scheme_name, extras, fix_itrans_lazy_anusvaara as core_fix_itrans_lazy,
     fix_numbered_vargiiya_vyanjanas as core_fix_numbered_vargiiya,
@@ -454,6 +455,11 @@ fn dev_fix_lazy_visarga(data_in: &str) -> String {
 #[pyfunction]
 fn dev_fix_numbered_vargiiya_vyanjanas(data_in: &str) -> String {
     core_fix_numbered_vargiiya(data_in)
+}
+
+#[pyfunction]
+fn dev_delete_schwa(text: &str) -> String {
+    core_delete_schwa(text)
 }
 
 #[pyfunction]
@@ -1147,6 +1153,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(brahmic_remove_punctuation, m)?)?;
     m.add_function(wrap_pyfunction!(dev_fix_lazy_visarga, m)?)?;
     m.add_function(wrap_pyfunction!(dev_fix_numbered_vargiiya_vyanjanas, m)?)?;
+    m.add_function(wrap_pyfunction!(dev_delete_schwa, m)?)?;
     m.add_function(wrap_pyfunction!(fix_lazy_anusvaara, m)?)?;
     m.add_function(wrap_pyfunction!(force_lazy_anusvaara, m)?)?;
     m.add_function(wrap_pyfunction!(replace_terminal_anusvaara, m)?)?;

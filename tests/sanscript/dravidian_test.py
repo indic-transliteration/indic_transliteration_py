@@ -43,3 +43,18 @@ def test_from_devanagari(test_conversions):
         transliteration = sanscript.transliterate(dev_string, sanscript.DEVANAGARI, script)
         assert transliteration == text, "Failed to convert to " + script + " from devanAgarI. Compare: " + transliteration + " vs " + text
 
+
+def test_malayalam_chillu_letters():
+  assert sanscript.transliterate("അവൻ", sanscript.MALAYALAM, sanscript.IAST) == "avan"
+  assert sanscript.transliterate("അവൻ", sanscript.MALAYALAM, sanscript.DEVANAGARI) == "अवन्"
+  assert sanscript.transliterate("കാർ", sanscript.MALAYALAM, sanscript.IAST) == "kār"
+  assert sanscript.transliterate("മെഡിക്കൽ", sanscript.MALAYALAM, sanscript.IAST) == "mèḍikkal"
+  # Pre-Unicode 5.1 encoding: consonant + virama + ZWJ.
+  assert sanscript.transliterate("അവന്‍", sanscript.MALAYALAM, sanscript.IAST) == "avan"
+  for chillu, base in [
+      ("ൺ", "ണ്"), ("ൻ", "ന്"), ("ർ", "ര്"), ("ൽ", "ല്"), ("ൾ", "ള്"), ("ൿ", "ക്"),
+      ("ൔ", "മ്"), ("ൕ", "യ്"), ("ൖ", "ഴ്"),
+  ]:
+    for to in (sanscript.IAST, sanscript.DEVANAGARI):
+      assert sanscript.transliterate("അ" + chillu, sanscript.MALAYALAM, to) == sanscript.transliterate("അ" + base, sanscript.MALAYALAM, to)
+

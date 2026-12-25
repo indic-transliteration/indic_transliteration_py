@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
 doc = false
 
 [dependencies]
-sanscript = "0.3.4"
+sanscript = "0.3.5"
 font_converter = "0.2.0"
 pyo3 = { version = "0.29", features = ["extension-module", "abi3-py310"] }
 

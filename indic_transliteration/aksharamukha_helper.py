@@ -61,5 +61,37 @@ def convert_file(source_path, dest_path, source_script, dest_script, pre_options
         break
 
 
-def manipravaalify(text):
+def manipravaalify(text, *, use_neural=False, markdown=False, model_dir=None, int8=False):
+  """Restore mangled Sanskrit forms in Devanāgarī Maṇipravāḷa text.
+
+  When `use_neural=True`, delegates to the `manipravaalifier` ONNX + dual-FST CLI
+  (falling back to the legacy `sanscript` lookup table if the binary is unavailable).
+  """
+  if use_neural:
+    return manipravaalify_neural(text, markdown=markdown, model_dir=model_dir, int8=int8)
   return _core.tamil_manipravaalify(text)
+
+
+def manipravaalify_neural(text, *, markdown=False, model_dir=None, passes=1, int8=False):
+  """Restore mangled Sanskrit in Maṇipravāḷa text using the `manipravaalifier` Rust/ONNX CLI."""
+  import shutil
+  import subprocess
+
+  bin_path = shutil.which("manipravaalifier")
+  if not bin_path:
+    cand = os.path.expanduser("~/gitland/indic-transliteration/manipravaalifier/target/release/manipravaalifier")
+    if os.path.isfile(cand):
+      bin_path = cand
+  if not bin_path:
+    logging.warning("manipravaalifier binary not found on PATH; falling back to legacy lookup table")
+    return _core.tamil_manipravaalify(text)
+
+  cmd = [bin_path, "run", "--passes", str(passes)]
+  if markdown:
+    cmd.append("--markdown")
+  if model_dir:
+    cmd.extend(["--model-dir", str(model_dir)])
+  if int8:
+    cmd.append("--int8")
+  res = subprocess.run(cmd, input=text, text=True, capture_output=True, check=True)
+  return res.stdout

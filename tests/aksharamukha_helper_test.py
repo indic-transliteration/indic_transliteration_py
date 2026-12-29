@@ -30,3 +30,9 @@ def test_fix_mistransliterations():
 def test_manipravaalify():
   assert aksharamukha_helper.manipravaalify("तर्म अर्त्त") == "धर्म अर्थ"
   assert aksharamukha_helper.manipravaalify("मात्रु पित") == "मातृ पित"
+
+
+def test_manipravaalify_neural():
+  # Uses `manipravaalifier` CLI when installed, gracefully falls back to legacy table on bare CI
+  assert aksharamukha_helper.manipravaalify("तर्म अर्त्त", use_neural=True) == "धर्म अर्थ"
+  assert aksharamukha_helper.manipravaalify_neural("मात्रु पित") == "मातृ पित"

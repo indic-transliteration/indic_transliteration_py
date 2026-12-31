@@ -30,6 +30,7 @@ OVERPRINT_MACRON_MAP = _CONSTS["OVERPRINT_MACRON_MAP"]
 OVERPRINT_ACUTE_MAP = _CONSTS["OVERPRINT_ACUTE_MAP"]
 INDOLOGIST_GLYPH_NAME_MAP = _CONSTS["INDOLOGIST_GLYPH_NAME_MAP"]
 KRUTIDEV_FONT_FAMILIES = _CONSTS["KRUTIDEV_FONT_FAMILIES"]
+NEONATRAJ_FONT_FAMILIES = _CONSTS["NEONATRAJ_FONT_FAMILIES"]
 ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP: Dict[str, str] = dict(_CONSTS["ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP"])
 SANSKRIT99_FONT_FAMILIES = _CONSTS["SANSKRIT99_FONT_FAMILIES"]
 SANSKRIT98_FONT_FAMILIES = _CONSTS["SANSKRIT98_FONT_FAMILIES"]
@@ -113,6 +114,14 @@ def decode_aps_dv(text: str, *, convert_digits: bool = False) -> str:
 
 def decode_chanakya(text: str, *, devanagari_digits: bool = False) -> str:
   return _core.fc_decode_chanakya(text, devanagari_digits)
+
+
+def decode_neonatraj(text: str) -> str:
+  return _core.fc_decode_neonatraj(text)
+
+
+def decode_known_font_text(font_name: str, text: str, flags: int = 0) -> Optional[str]:
+  return _core.fc_decode_known_font_text(font_name, text, flags)
 
 
 def decode_dv_tt(text: str, *, vedic: bool = False) -> str:
@@ -322,6 +331,11 @@ class TransIndicConverter(Converter):
 class KrutiDevConverter(Converter):
   def convert(self, text):
     return kru2uni(text)
+
+
+class NeoNatrajConverter(Converter):
+  def convert(self, text: str) -> str:
+    return decode_neonatraj(text)
 
 
 class Sanskrit99Converter(Converter):

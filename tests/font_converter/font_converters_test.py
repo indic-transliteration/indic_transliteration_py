@@ -638,6 +638,22 @@ def test_tm_tt_bamini_vanavil_suntommy_and_tscii_tamil():
   assert TsciiConverter().convert("ôÃ¡÷ò¾¨ÉìÌõ, ÀÃÁ À¡¸Å¾") == "ப்ரார்த்தனைக்கும், பரம பாகவத"
 
 
+def test_neonatraj_converter():
+  from indic_transliteration.font_converter import (
+    NEONATRAJ_FONT_FAMILIES,
+    NeoNatrajConverter,
+    decode_known_font_text,
+    decode_neonatraj,
+    matches_font_family,
+  )
+
+  assert matches_font_family("NeoNatrajMedium", NEONATRAJ_FONT_FAMILIES)
+  assert matches_font_family("BRH Devanagari", NEONATRAJ_FONT_FAMILIES)
+  assert decode_neonatraj("EË® œºçW½NìþÆªìŒz: EuQÂÂçzNþuÄutoæ EœtçŒæ \\çŒyuÒ-") == "अस्य पराङ्कुशमुनेः अखिललोकविदितं अपदानं जानीहि-"
+  assert NeoNatrajConverter().convert("\uf045\uf0cb\uf0ae \uf09c\uf0ba\uf0e7\uf057\uf0bd\uf04e\uf0fc\uf0fe\uf0c6\uf0aa\uf0ec\uf08c\uf07a\uf03a") == "अस्य पराङ्कुशमुनेः"
+  assert decode_known_font_text("NeoNatrajMedium", "TÀ‹sçzœÌæTÀÒmªîÁ®uªuo", 0) == "ग्रन्थोपसंग्रहणमूल्यमिति"
+
+
 
 
 

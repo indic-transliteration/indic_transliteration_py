@@ -11,7 +11,7 @@ doc = false
 
 [dependencies]
 sanscript = "0.3.5"
-font_converter = "0.2.0"
+font_converter = "0.2.1"
 pyo3 = { version = "0.29", features = ["extension-module", "abi3-py310"] }
 
 [package.metadata.maturin]

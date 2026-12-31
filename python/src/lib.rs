@@ -777,6 +777,7 @@ fn fc_constants<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
     out.set_item("OVERPRINT_ACUTE_MAP", dict_of(py, font_converter::OVERPRINT_ACUTE_MAP)?)?;
     out.set_item("INDOLOGIST_GLYPH_NAME_MAP", dict_of(py, font_converter::INDOLOGIST_GLYPH_NAME_MAP)?)?;
     out.set_item("KRUTIDEV_FONT_FAMILIES", tuple_of(py, font_converter::KRUTIDEV_FONT_FAMILIES))?;
+    out.set_item("NEONATRAJ_FONT_FAMILIES", tuple_of(py, font_converter::NEONATRAJ_FONT_FAMILIES))?;
     out.set_item("ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP", dict_of(py, font_converter::ARIAL_UNICODE_DEVANAGARI_GLYPH_MAP)?)?;
     out.set_item("SANSKRIT99_FONT_FAMILIES", tuple_of(py, font_converter::SANSKRIT99_FONT_FAMILIES))?;
     out.set_item("SANSKRIT98_FONT_FAMILIES", tuple_of(py, font_converter::SANSKRIT98_FONT_FAMILIES))?;
@@ -886,6 +887,11 @@ fn fc_gaudiya_to_iast(text: &str) -> String {
 #[pyfunction]
 fn fc_kru2uni(text: &str) -> String {
     font_converter::kru2uni(text)
+}
+
+#[pyfunction]
+fn fc_decode_neonatraj(text: &str) -> String {
+    font_converter::decode_neonatraj(text)
 }
 
 #[pyfunction]
@@ -1202,6 +1208,7 @@ fn _core(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fc_decode_transindic_combining, m)?)?;
     m.add_function(wrap_pyfunction!(fc_gaudiya_to_iast, m)?)?;
     m.add_function(wrap_pyfunction!(fc_kru2uni, m)?)?;
+    m.add_function(wrap_pyfunction!(fc_decode_neonatraj, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_sanskrit99, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_shree_dev7, m)?)?;
     m.add_function(wrap_pyfunction!(fc_decode_shusha, m)?)?;
